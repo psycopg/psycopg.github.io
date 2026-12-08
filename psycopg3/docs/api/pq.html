@@ -8,7 +8,7 @@
         <link rel="prefetch" href="../_static/psycopg.png" as="image">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>pq – libpq wrapper module - psycopg 3.3.10 documentation</title>
+        <title>pq – libpq wrapper module - psycopg 3.4.0.dev1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -174,7 +174,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">psycopg 3.3.10 documentation</div></a>
+      <a href="../index.html"><div class="brand">psycopg 3.4.0.dev1 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -199,7 +199,7 @@
     <img class="sidebar-logo only-dark" src="../_static/psycopg.png" alt="Dark Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">psycopg 3.3.10 documentation</span>
+  <span class="sidebar-brand-text">psycopg 3.4.0.dev1 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -229,6 +229,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../advanced/adapt.html">Data adaptation configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../advanced/prepare.html">Prepared statements</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../advanced/pipeline.html">Pipeline mode support</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../advanced/oauth.html">OAuth authentication</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Psycopg 3 API</a><input aria-label="Toggle navigation of Psycopg 3 API" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
@@ -333,6 +334,17 @@ ImportError: couldn't import requested psycopg 'c' implementation: No module nam
 <code class="docutils literal notranslate"><span class="pre">python</span></code>, <code class="docutils literal notranslate"><span class="pre">c</span></code>, or <code class="docutils literal notranslate"><span class="pre">binary</span></code>.</p>
 </dd></dl>
 
+<p>The classes exposed by the module, such as <a class="reference internal" href="#psycopg.pq.PGconn" title="psycopg.pq.PGconn"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PGconn</span></code></a> or <a class="reference internal" href="#psycopg.pq.PGresult" title="psycopg.pq.PGresult"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PGresult</span></code></a>, are the
+ones of the implementation loaded: they are different classes according to
+the implementation in use. To declare the type of these objects in your code,
+use the protocols that all the implementations follow, which have the same
+names in the <code class="xref py py-obj docutils literal notranslate"><span class="pre">psycopg.pq.abc</span></code> module:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">psycopg</span><span class="w"> </span><span class="kn">import</span> <span class="n">pq</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">show_host</span><span class="p">(</span><span class="n">pgconn</span><span class="p">:</span> <span class="n">pq</span><span class="o">.</span><span class="n">abc</span><span class="o">.</span><span class="n">PGconn</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">pgconn</span><span class="o">.</span><span class="n">host</span><span class="p">)</span>
+</pre></div>
+</div>
 </section>
 <section id="module-content">
 <h2>Module content<a class="headerlink" href="#module-content" title="Link to this heading">¶</a></h2>
@@ -441,7 +453,7 @@ is established or failed.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="psycopg.pq.PGconn.finish">
-<span class="sig-name descname"><span class="pre">finish</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#psycopg.pq.PGconn.finish" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">finish</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span> <span class="pre">=</span> <span class="pre">{}</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psycopg.pq.PGconn.finish" title="Link to this definition">¶</a></dt>
 <dd><p>Close the connection to the server and free the libpq object.</p>
 <p>The method can be called more than once. It is invoked automatically
 when the object is deleted.</p>
@@ -1938,6 +1950,263 @@ request.</p>
 </dd></dl>
 
 </section>
+<section id="authentication-data-hooks">
+<span id="pq-auth-data"></span><h2>Authentication data hooks<a class="headerlink" href="#authentication-data-hooks" title="Link to this heading">¶</a></h2>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
+</div>
+<p>These objects allow a Python program to give the libpq what it needs to
+authenticate using OAuth: see <a class="reference internal" href="../advanced/oauth.html#oauth"><span class="std std-ref">OAuth authentication</span></a> for an introduction and examples.
+They require the libpq 18 or newer: you can use
+<a class="reference internal" href="objects.html#psycopg.Capabilities.has_oauth_hook" title="psycopg.Capabilities.has_oauth_hook"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Capabilities.has_oauth_hook()</span></code></a> to
+check for it.</p>
+<p>An <em>authentication data hook</em> is a callable with the signature:</p>
+<dl class="py function">
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">psycopg.pq.</span></span><span class="sig-name descname"><span class="pre">hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#psycopg.pq.AuthDataRequest" title="psycopg.pq.AuthDataRequest"><span class="pre">AuthDataRequest</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">pgconn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">abc.PGconn</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>request</strong> – What the libpq needs: an instance of one of the
+classes below. Use <code class="xref py py-obj docutils literal notranslate"><span class="pre">isinstance()</span></code> to tell the requests apart, and
+ignore the ones you don’t know: the libpq may add new ones in the
+future.</p></li>
+<li><p><strong>pgconn</strong> – The connection being authenticated.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">True</span></code> if the request was handled, <code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code> to leave it to the
+libpq.</p>
+</dd>
+</dl>
+<p>Any exception raised makes the authentication fail: the connection
+attempt raises <a class="reference internal" href="errors.html#psycopg.OperationalError" title="psycopg.OperationalError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OperationalError</span></code></a>. The exception is discarded,
+without logging or reporting it: the hook should log what it needs and,
+with the libpq 19 and newer, it can set the
+<a class="reference internal" href="#psycopg.pq.OAuthBearerRequestV2.error" title="psycopg.pq.OAuthBearerRequestV2.error"><code class="xref py py-obj docutils literal notranslate"><span class="pre">error</span></code></a> of the request to report the reason in the
+message of the exception raised on the failed connection.</p>
+</dd></dl>
+
+<p>There is one hook for the whole process, set by
+<a class="reference internal" href="#psycopg.pq.set_auth_data_hook" title="psycopg.pq.set_auth_data_hook"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_auth_data_hook()</span></code></a> and called for every connection. If no hook is set, or
+if the hook returns <code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code>, the request is handled as if Psycopg had no
+hook: by the libpq default, or by the hook installed in the libpq, before
+Psycopg’s one, by another library in the process.</p>
+<p>The hook is called in the thread making the connection, while the libpq is
+connecting, so:</p>
+<ul class="simple">
+<li><p>it may read the attributes of <code class="xref py py-obj docutils literal notranslate"><span class="pre">pgconn</span></code> (<a class="reference internal" href="#psycopg.pq.PGconn.info" title="psycopg.pq.PGconn.info"><code class="xref py py-obj docutils literal notranslate"><span class="pre">info</span></code></a>, <a class="reference internal" href="#psycopg.pq.PGconn.host" title="psycopg.pq.PGconn.host"><code class="xref py py-obj docutils literal notranslate"><span class="pre">host</span></code></a>,
+<a class="reference internal" href="#psycopg.pq.PGconn.user" title="psycopg.pq.PGconn.user"><code class="xref py py-obj docutils literal notranslate"><span class="pre">user</span></code></a>…) but it must not perform operations on it, such as
+closing it or polling it: the libpq is in the middle of using it and the
+process would likely crash;</p></li>
+<li><p>it must not block, if the connection is async: see
+<a class="reference internal" href="#psycopg.pq.OAuthBearerRequest.set_async" title="psycopg.pq.OAuthBearerRequest.set_async"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OAuthBearerRequest.set_async()</span></code></a>;</p></li>
+<li><p>it shouldn’t keep a reference to <code class="xref py py-obj docutils literal notranslate"><span class="pre">pgconn</span></code>. It can keep the request, which
+remains valid until the libpq is done with it.</p></li>
+</ul>
+<dl class="py function">
+<dt class="sig sig-object py" id="psycopg.pq.set_auth_data_hook">
+<span class="sig-prename descclassname"><span class="pre">psycopg.pq.</span></span><span class="sig-name descname"><span class="pre">set_auth_data_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hook</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#psycopg.pq.AuthDataRequest" title="psycopg.pq.AuthDataRequest"><span class="pre">AuthDataRequest</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">abc.PGconn</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psycopg.pq.set_auth_data_hook" title="Link to this definition">¶</a></dt>
+<dd><p>Set the authentication data hook, called for every connection in the
+process.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>hook</strong> – The function to call, or <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code> to remove the current hook.</p>
+</dd>
+</dl>
+<p>The function replaces the hook previously set: use <a class="reference internal" href="#psycopg.pq.get_auth_data_hook" title="psycopg.pq.get_auth_data_hook"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_auth_data_hook()</span></code></a>
+before setting yours, and call the previous hook for the requests you
+don’t handle, if you want to play well with other libraries. See
+<a class="reference internal" href="../advanced/oauth.html#oauth-global-hook"><span class="std std-ref">Sharing the hook</span></a>.</p>
+<p>Raise <a class="reference internal" href="errors.html#psycopg.NotSupportedError" title="psycopg.NotSupportedError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NotSupportedError</span></code></a> if the libpq version is less than 18.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p>The <code class="docutils literal notranslate"><a class="reference external" href="https://www.postgresql.org/docs/19/libpq-oauth.html#LIBPQ-PQSETAUTHDATAHOOK"><span class="pre">PQsetAuthDataHook()</span></a></code> libpq function.</p>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="psycopg.pq.get_auth_data_hook">
+<span class="sig-prename descclassname"><span class="pre">psycopg.pq.</span></span><span class="sig-name descname"><span class="pre">get_auth_data_hook</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#psycopg.pq.AuthDataRequest" title="psycopg.pq.AuthDataRequest"><span class="pre">AuthDataRequest</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">abc.PGconn</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#psycopg.pq.get_auth_data_hook" title="Link to this definition">¶</a></dt>
+<dd><p>Return the authentication data hook, <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code> if none is set.</p>
+<p>Only the hook set by <a class="reference internal" href="#psycopg.pq.set_auth_data_hook" title="psycopg.pq.set_auth_data_hook"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_auth_data_hook()</span></code></a> is returned, not the libpq
+default one.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p>The <code class="docutils literal notranslate"><a class="reference external" href="https://www.postgresql.org/docs/19/libpq-oauth.html#LIBPQ-PQGETAUTHDATAHOOK"><span class="pre">PQgetAuthDataHook()</span></a></code> libpq function.</p>
+</div>
+</dd></dl>
+
+<p>The requests passed to the hook are instances of the following classes:</p>
+<pre class="literal-block"><a class="reference internal" href="#psycopg.pq.AuthDataRequest" title="psycopg.pq.AuthDataRequest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AuthDataRequest</span></code></a>
+|__ <a class="reference internal" href="#psycopg.pq.PromptOAuthDevice" title="psycopg.pq.PromptOAuthDevice"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PromptOAuthDevice</span></code></a>           the user must authorize the device
+|__ <a class="reference internal" href="#psycopg.pq.OAuthBearerRequest" title="psycopg.pq.OAuthBearerRequest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OAuthBearerRequest</span></code></a>          a token is needed
+    |__ <a class="reference internal" href="#psycopg.pq.OAuthBearerRequestV2" title="psycopg.pq.OAuthBearerRequestV2"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OAuthBearerRequestV2</span></code></a>    a token is needed (libpq 19 and newer)</pre>
+<p>The requests are passed to the hook as the libpq makes them. When it needs a
+token, the libpq 18 makes an <a class="reference internal" href="#psycopg.pq.OAuthBearerRequest" title="psycopg.pq.OAuthBearerRequest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OAuthBearerRequest</span></code></a>. The libpq 19 makes an
+<a class="reference internal" href="#psycopg.pq.OAuthBearerRequestV2" title="psycopg.pq.OAuthBearerRequestV2"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OAuthBearerRequestV2</span></code></a> first and, if the hook returns <code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code>, it calls the
+hook again with an <a class="reference internal" href="#psycopg.pq.OAuthBearerRequest" title="psycopg.pq.OAuthBearerRequest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OAuthBearerRequest</span></code></a>, before falling back on its default.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../advanced/oauth.html#oauth-requests"><span class="std std-ref">The OAuth requests</span></a>, for when the libpq
+makes each of them.</p>
+</div>
+<dl class="py class">
+<dt class="sig sig-object py" id="psycopg.pq.AuthDataRequest">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">psycopg.pq.</span></span><span class="sig-name descname"><span class="pre">AuthDataRequest</span></span><a class="headerlink" href="#psycopg.pq.AuthDataRequest" title="Link to this definition">¶</a></dt>
+<dd><p>The base class of the requests passed to an authentication data hook.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.AuthDataRequest.auth_data_type">
+<span class="sig-name descname"><span class="pre">auth_data_type</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#psycopg.pq.AuthData" title="psycopg.pq.AuthData"><span class="pre">AuthData</span></a></span><a class="headerlink" href="#psycopg.pq.AuthDataRequest.auth_data_type" title="Link to this definition">¶</a></dt>
+<dd><p>The type of data requested, as the libpq identifies it.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="psycopg.pq.PromptOAuthDevice">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">psycopg.pq.</span></span><span class="sig-name descname"><span class="pre">PromptOAuthDevice</span></span><a class="headerlink" href="#psycopg.pq.PromptOAuthDevice" title="Link to this definition">¶</a></dt>
+<dd><p>The request to show a device authorization prompt to the user.</p>
+<p>It is made by the device authorization flow implemented by the libpq,
+when the user must visit a web page to authorize the connection. The
+hook should show the information to the user and return <code class="xref py py-obj docutils literal notranslate"><span class="pre">True</span></code>,
+without waiting. If the hook doesn’t return <code class="xref py py-obj docutils literal notranslate"><span class="pre">True</span></code> the libpq prints a
+message on stderr. See <a class="reference internal" href="../advanced/oauth.html#oauth-device-prompt"><span class="std std-ref">Showing the device authorization prompt</span></a>.</p>
+<p>The request is synchronous only: unlike <a class="reference internal" href="#psycopg.pq.OAuthBearerRequest" title="psycopg.pq.OAuthBearerRequest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OAuthBearerRequest</span></code></a> it has no
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">set_async()</span></code>, so the hook must not block, if the connection is async.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p>The <a class="reference external" href="https://www.postgresql.org/docs/current/libpq-oauth.html#LIBPQ-OAUTH-AUTHDATA-PROMPT-OAUTH-DEVICE">PGpromptOAuthDevice</a> libpq structure, passed with a
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">PQAUTHDATA_PROMPT_OAUTH_DEVICE</span></code> request.</p>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.PromptOAuthDevice.verification_uri">
+<span class="sig-name descname"><span class="pre">verification_uri</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#psycopg.pq.PromptOAuthDevice.verification_uri" title="Link to this definition">¶</a></dt>
+<dd><p>The address the user must visit.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.PromptOAuthDevice.user_code">
+<span class="sig-name descname"><span class="pre">user_code</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#psycopg.pq.PromptOAuthDevice.user_code" title="Link to this definition">¶</a></dt>
+<dd><p>The code the user must enter in the page.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.PromptOAuthDevice.verification_uri_complete">
+<span class="sig-name descname"><span class="pre">verification_uri_complete</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#psycopg.pq.PromptOAuthDevice.verification_uri_complete" title="Link to this definition">¶</a></dt>
+<dd><p>An address including the code, if the provider offers one: suitable for a
+link, or a QR code.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.PromptOAuthDevice.expires_in">
+<span class="sig-name descname"><span class="pre">expires_in</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#psycopg.pq.PromptOAuthDevice.expires_in" title="Link to this definition">¶</a></dt>
+<dd><p>The number of seconds the user has to complete the authorization.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="psycopg.pq.OAuthBearerRequest">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">psycopg.pq.</span></span><span class="sig-name descname"><span class="pre">OAuthBearerRequest</span></span><a class="headerlink" href="#psycopg.pq.OAuthBearerRequest" title="Link to this definition">¶</a></dt>
+<dd><p>The request for an OAuth bearer token.</p>
+<p>The hook either sets the <a class="reference internal" href="#psycopg.pq.OAuthBearerRequest.token" title="psycopg.pq.OAuthBearerRequest.token"><code class="xref py py-obj docutils literal notranslate"><span class="pre">token</span></code></a> and returns <code class="xref py py-obj docutils literal notranslate"><span class="pre">True</span></code>, or, if the token
+can’t be obtained without blocking, calls <a class="reference internal" href="#psycopg.pq.OAuthBearerRequest.set_async" title="psycopg.pq.OAuthBearerRequest.set_async"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_async()</span></code></a> and returns
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">True</span></code>. See <a class="reference internal" href="../advanced/oauth.html#oauth-hook"><span class="std std-ref">Providing a token</span></a> and <a class="reference internal" href="../advanced/oauth.html#oauth-async"><span class="std std-ref">Hooks and async connections</span></a>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p>The <a class="reference external" href="https://www.postgresql.org/docs/current/libpq-oauth.html#LIBPQ-OAUTH-AUTHDATA-OAUTH-BEARER-TOKEN">PGoauthBearerRequest</a> libpq structure, passed with a
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">PQAUTHDATA_OAUTH_BEARER_TOKEN</span></code> request.</p>
+</div>
+<p>The libpq 19 and newer make this request only if the hook didn’t handle
+an <a class="reference internal" href="#psycopg.pq.OAuthBearerRequestV2" title="psycopg.pq.OAuthBearerRequestV2"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OAuthBearerRequestV2</span></code></a>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.OAuthBearerRequest.openid_configuration">
+<span class="sig-name descname"><span class="pre">openid_configuration</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#psycopg.pq.OAuthBearerRequest.openid_configuration" title="Link to this definition">¶</a></dt>
+<dd><p>The URL of the OAuth discovery document of the provider.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.OAuthBearerRequest.scope">
+<span class="sig-name descname"><span class="pre">scope</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#psycopg.pq.OAuthBearerRequest.scope" title="Link to this definition">¶</a></dt>
+<dd><p>The space-separated scopes required by the server, if known.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.OAuthBearerRequest.token">
+<span class="sig-name descname"><span class="pre">token</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#psycopg.pq.OAuthBearerRequest.token" title="Link to this definition">¶</a></dt>
+<dd><p>The bearer token to send to the server, to be set by the hook.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psycopg.pq.OAuthBearerRequest.set_async">
+<span class="sig-name descname"><span class="pre">set_async</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">poll</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">abc.PGconn</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#psycopg.pq.PollingStatus" title="psycopg.pq.PollingStatus"><span class="pre">PollingStatus</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cleanup</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">abc.PGconn</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psycopg.pq.OAuthBearerRequest.set_async" title="Link to this definition">¶</a></dt>
+<dd><p>Declare that the token will be available later.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>poll</strong> – A function called by the libpq to check if the token is
+available. It must not block.</p></li>
+<li><p><strong>cleanup</strong> – A function called when the libpq doesn’t need the
+request anymore, whether a token was provided or not.</p></li>
+</ul>
+</dd>
+</dl>
+<p>Both functions receive the connection being authenticated.</p>
+<p>After the hook returns <code class="xref py py-obj docutils literal notranslate"><span class="pre">True</span></code>, the libpq calls <code class="xref py py-obj docutils literal notranslate"><span class="pre">poll()</span></code>, which
+must return:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#psycopg.pq.PollingStatus.OK" title="psycopg.pq.PollingStatus.OK"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OK</span></code></a>, after setting the <a class="reference internal" href="#psycopg.pq.OAuthBearerRequest.token" title="psycopg.pq.OAuthBearerRequest.token"><code class="xref py py-obj docutils literal notranslate"><span class="pre">token</span></code></a>;</p></li>
+<li><p><a class="reference internal" href="#psycopg.pq.PollingStatus.READING" title="psycopg.pq.PollingStatus.READING"><code class="xref py py-obj docutils literal notranslate"><span class="pre">READING</span></code></a> or <a class="reference internal" href="#psycopg.pq.PollingStatus.WRITING" title="psycopg.pq.PollingStatus.WRITING"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WRITING</span></code></a>, after setting
+<a class="reference internal" href="#psycopg.pq.OAuthBearerRequest.altsock" title="psycopg.pq.OAuthBearerRequest.altsock"><code class="xref py py-obj docutils literal notranslate"><span class="pre">altsock</span></code></a> to a socket: <code class="xref py py-obj docutils literal notranslate"><span class="pre">poll()</span></code> will be called again when the
+socket is readable, or writable;</p></li>
+<li><p><a class="reference internal" href="#psycopg.pq.PollingStatus.FAILED" title="psycopg.pq.PollingStatus.FAILED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FAILED</span></code></a> if the token can’t be obtained. Raising an
+exception has the same effect.</p></li>
+</ul>
+<p><code class="xref py py-obj docutils literal notranslate"><span class="pre">cleanup()</span></code> might be called while the connection is being closed, or
+finalized.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.OAuthBearerRequest.altsock">
+<span class="sig-name descname"><span class="pre">altsock</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#psycopg.pq.OAuthBearerRequest.altsock" title="Link to this definition">¶</a></dt>
+<dd><p>The file descriptor of the socket to wait for, when <code class="xref py py-obj docutils literal notranslate"><span class="pre">poll()</span></code> returns
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">READING</span></code> or <code class="xref py py-obj docutils literal notranslate"><span class="pre">WRITING</span></code>. The connection is waited on this socket instead
+of on its own one.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="psycopg.pq.OAuthBearerRequestV2">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">psycopg.pq.</span></span><span class="sig-name descname"><span class="pre">OAuthBearerRequestV2</span></span><a class="headerlink" href="#psycopg.pq.OAuthBearerRequestV2" title="Link to this definition">¶</a></dt>
+<dd><p>The request for an OAuth bearer token made by the libpq 19 and newer: an
+<a class="reference internal" href="#psycopg.pq.OAuthBearerRequest" title="psycopg.pq.OAuthBearerRequest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OAuthBearerRequest</span></code></a> with the following additions.</p>
+<p>You can use <a class="reference internal" href="objects.html#psycopg.Capabilities.has_oauth_hook_v2" title="psycopg.Capabilities.has_oauth_hook_v2"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Capabilities.has_oauth_hook_v2()</span></code></a> to check if the libpq makes
+this type of request.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p>The <a class="reference external" href="https://www.postgresql.org/docs/current/libpq-oauth.html#LIBPQ-OAUTH-AUTHDATA-OAUTH-BEARER-TOKEN-V2">PGoauthBearerRequestV2</a> libpq structure, passed with
+a <code class="xref py py-obj docutils literal notranslate"><span class="pre">PQAUTHDATA_OAUTH_BEARER_TOKEN_V2</span></code> request.</p>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.OAuthBearerRequestV2.issuer">
+<span class="sig-name descname"><span class="pre">issuer</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#psycopg.pq.OAuthBearerRequestV2.issuer" title="Link to this definition">¶</a></dt>
+<dd><p>The identifier of the provider, as in the <code class="docutils literal notranslate"><span class="pre">oauth_issuer</span></code> connection
+parameter.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.OAuthBearerRequestV2.error">
+<span class="sig-name descname"><span class="pre">error</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#psycopg.pq.OAuthBearerRequestV2.error" title="Link to this definition">¶</a></dt>
+<dd><p>A message describing why a token couldn’t be obtained, which the hook may
+set before failing, raising an exception. The libpq includes it in the
+message of the exception raised on the failed connection.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
 <section id="data-structures">
 <h2>Data structures<a class="headerlink" href="#data-structures" title="Link to this heading">¶</a></h2>
 <dl class="py class">
@@ -2493,6 +2762,44 @@ or the attributes of <a class="reference internal" href="errors.html#psycopg.err
 
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="psycopg.pq.AuthData">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">psycopg.pq.</span></span><span class="sig-name descname"><span class="pre">AuthData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psycopg.pq.AuthData" title="Link to this definition">¶</a></dt>
+<dd><p>The type of data requested to an <a class="reference internal" href="#pq-auth-data"><span class="std std-ref">authentication data hook</span></a>.</p>
+<p>It is usually found as the <a class="reference internal" href="#psycopg.pq.AuthDataRequest.auth_data_type" title="psycopg.pq.AuthDataRequest.auth_data_type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AuthDataRequest.auth_data_type</span></code></a> attribute of
+the request received by the hook.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p>The <a class="reference external" href="https://www.postgresql.org/docs/current/libpq-oauth.html#LIBPQ-OAUTH-AUTHDATA-HOOKS-TYPES">PGauthData</a> libpq enum.</p>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.AuthData.PROMPT_OAUTH_DEVICE">
+<span class="sig-name descname"><span class="pre">PROMPT_OAUTH_DEVICE</span></span><a class="headerlink" href="#psycopg.pq.AuthData.PROMPT_OAUTH_DEVICE" title="Link to this definition">¶</a></dt>
+<dd><p>The user must visit a device authorization URL: a <a class="reference internal" href="#psycopg.pq.PromptOAuthDevice" title="psycopg.pq.PromptOAuthDevice"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PromptOAuthDevice</span></code></a>
+request.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.AuthData.OAUTH_BEARER_TOKEN">
+<span class="sig-name descname"><span class="pre">OAUTH_BEARER_TOKEN</span></span><a class="headerlink" href="#psycopg.pq.AuthData.OAUTH_BEARER_TOKEN" title="Link to this definition">¶</a></dt>
+<dd><p>The server requests an OAuth bearer token: an <a class="reference internal" href="#psycopg.pq.OAuthBearerRequest" title="psycopg.pq.OAuthBearerRequest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OAuthBearerRequest</span></code></a>,
+from the libpq 18.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.AuthData.OAUTH_BEARER_TOKEN_V2">
+<span class="sig-name descname"><span class="pre">OAUTH_BEARER_TOKEN_V2</span></span><a class="headerlink" href="#psycopg.pq.AuthData.OAUTH_BEARER_TOKEN_V2" title="Link to this definition">¶</a></dt>
+<dd><p>The server requests an OAuth bearer token: an <a class="reference internal" href="#psycopg.pq.OAuthBearerRequestV2" title="psycopg.pq.OAuthBearerRequestV2"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OAuthBearerRequestV2</span></code></a>,
+from the libpq 19 and newer, which makes available the
+<a class="reference internal" href="#psycopg.pq.OAuthBearerRequestV2.issuer" title="psycopg.pq.OAuthBearerRequestV2.issuer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">issuer</span></code></a> and receives the
+<a class="reference internal" href="#psycopg.pq.OAuthBearerRequestV2.error" title="psycopg.pq.OAuthBearerRequestV2.error"><code class="xref py py-obj docutils literal notranslate"><span class="pre">error</span></code></a>.</p>
+</dd></dl>
+
+</dd></dl>
+
 </section>
 </section>
 
@@ -2694,6 +3001,35 @@ or the attributes of <a class="reference internal" href="errors.html#psycopg.err
 </li>
 </ul>
 </li>
+<li><a class="reference internal" href="#authentication-data-hooks">Authentication data hooks</a><ul>
+<li><a class="reference internal" href="#psycopg.pq.set_auth_data_hook"><code class="docutils literal notranslate"><span class="pre">set_auth_data_hook()</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.get_auth_data_hook"><code class="docutils literal notranslate"><span class="pre">get_auth_data_hook()</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.AuthDataRequest"><code class="docutils literal notranslate"><span class="pre">AuthDataRequest</span></code></a><ul>
+<li><a class="reference internal" href="#psycopg.pq.AuthDataRequest.auth_data_type"><code class="docutils literal notranslate"><span class="pre">AuthDataRequest.auth_data_type</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#psycopg.pq.PromptOAuthDevice"><code class="docutils literal notranslate"><span class="pre">PromptOAuthDevice</span></code></a><ul>
+<li><a class="reference internal" href="#psycopg.pq.PromptOAuthDevice.verification_uri"><code class="docutils literal notranslate"><span class="pre">PromptOAuthDevice.verification_uri</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.PromptOAuthDevice.user_code"><code class="docutils literal notranslate"><span class="pre">PromptOAuthDevice.user_code</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.PromptOAuthDevice.verification_uri_complete"><code class="docutils literal notranslate"><span class="pre">PromptOAuthDevice.verification_uri_complete</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.PromptOAuthDevice.expires_in"><code class="docutils literal notranslate"><span class="pre">PromptOAuthDevice.expires_in</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#psycopg.pq.OAuthBearerRequest"><code class="docutils literal notranslate"><span class="pre">OAuthBearerRequest</span></code></a><ul>
+<li><a class="reference internal" href="#psycopg.pq.OAuthBearerRequest.openid_configuration"><code class="docutils literal notranslate"><span class="pre">OAuthBearerRequest.openid_configuration</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.OAuthBearerRequest.scope"><code class="docutils literal notranslate"><span class="pre">OAuthBearerRequest.scope</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.OAuthBearerRequest.token"><code class="docutils literal notranslate"><span class="pre">OAuthBearerRequest.token</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.OAuthBearerRequest.set_async"><code class="docutils literal notranslate"><span class="pre">OAuthBearerRequest.set_async()</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.OAuthBearerRequest.altsock"><code class="docutils literal notranslate"><span class="pre">OAuthBearerRequest.altsock</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#psycopg.pq.OAuthBearerRequestV2"><code class="docutils literal notranslate"><span class="pre">OAuthBearerRequestV2</span></code></a><ul>
+<li><a class="reference internal" href="#psycopg.pq.OAuthBearerRequestV2.issuer"><code class="docutils literal notranslate"><span class="pre">OAuthBearerRequestV2.issuer</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.OAuthBearerRequestV2.error"><code class="docutils literal notranslate"><span class="pre">OAuthBearerRequestV2.error</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li><a class="reference internal" href="#data-structures">Data structures</a><ul>
 <li><a class="reference internal" href="#psycopg.pq.PGnotify"><code class="docutils literal notranslate"><span class="pre">PGnotify</span></code></a><ul>
 <li><a class="reference internal" href="#psycopg.pq.PGnotify.relname"><code class="docutils literal notranslate"><span class="pre">PGnotify.relname</span></code></a></li>
@@ -2804,6 +3140,12 @@ or the attributes of <a class="reference internal" href="errors.html#psycopg.err
 <li><a class="reference internal" href="#psycopg.pq.Trace.REGRESS_MODE"><code class="docutils literal notranslate"><span class="pre">Trace.REGRESS_MODE</span></code></a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#psycopg.pq.AuthData"><code class="docutils literal notranslate"><span class="pre">AuthData</span></code></a><ul>
+<li><a class="reference internal" href="#psycopg.pq.AuthData.PROMPT_OAUTH_DEVICE"><code class="docutils literal notranslate"><span class="pre">AuthData.PROMPT_OAUTH_DEVICE</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.AuthData.OAUTH_BEARER_TOKEN"><code class="docutils literal notranslate"><span class="pre">AuthData.OAUTH_BEARER_TOKEN</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.AuthData.OAUTH_BEARER_TOKEN_V2"><code class="docutils literal notranslate"><span class="pre">AuthData.OAUTH_BEARER_TOKEN_V2</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -2817,7 +3159,7 @@ or the attributes of <a class="reference internal" href="errors.html#psycopg.err
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=e5c01deb"></script>
+</div><script src="../_static/documentation_options.js?v=23f0ff58"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

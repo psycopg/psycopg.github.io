@@ -8,7 +8,7 @@
         <link rel="prefetch" href="../_static/psycopg.png" as="image">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Other top-level objects - psycopg 3.3.10 documentation</title>
+        <title>Other top-level objects - psycopg 3.4.0.dev1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -174,7 +174,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">psycopg 3.3.10 documentation</div></a>
+      <a href="../index.html"><div class="brand">psycopg 3.4.0.dev1 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -199,7 +199,7 @@
     <img class="sidebar-logo only-dark" src="../_static/psycopg.png" alt="Dark Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">psycopg 3.3.10 documentation</span>
+  <span class="sidebar-brand-text">psycopg 3.4.0.dev1 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -229,6 +229,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../advanced/adapt.html">Data adaptation configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../advanced/prepare.html">Prepared statements</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../advanced/pipeline.html">Pipeline mode support</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../advanced/oauth.html">OAuth authentication</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Psycopg 3 API</a><input aria-label="Toggle navigation of Psycopg 3 API" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
@@ -549,6 +550,31 @@ will return a meaningful value.</p>
 <p>The feature requires libpq 18.0 or greater.</p>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 3.3.</span></p>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psycopg.Capabilities.has_oauth_hook">
+<span class="sig-name descname"><span class="pre">has_oauth_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">check</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#psycopg.Capabilities.has_oauth_hook" title="Link to this definition">¶</a></dt>
+<dd><p>Check if the <a class="reference internal" href="pq.html#pq-auth-data"><span class="std std-ref">authentication data hooks</span></a>, used
+for <a class="reference internal" href="../advanced/oauth.html#oauth"><span class="std std-ref">OAuth authentication</span></a>, are implemented.</p>
+<p>The feature requires libpq 18.0 or greater.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psycopg.Capabilities.has_oauth_hook_v2">
+<span class="sig-name descname"><span class="pre">has_oauth_hook_v2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">check</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#psycopg.Capabilities.has_oauth_hook_v2" title="Link to this definition">¶</a></dt>
+<dd><p>Check if the libpq makes the newer version of the OAuth token request
+to the <a class="reference internal" href="pq.html#pq-auth-data"><span class="std std-ref">authentication data hooks</span></a>
+(<a class="reference internal" href="pq.html#psycopg.pq.OAuthBearerRequestV2" title="psycopg.pq.OAuthBearerRequestV2"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OAuthBearerRequestV2</span></code></a>), which provides the
+<a class="reference internal" href="pq.html#psycopg.pq.OAuthBearerRequestV2.issuer" title="psycopg.pq.OAuthBearerRequestV2.issuer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">issuer</span></code></a> and reports the
+<a class="reference internal" href="pq.html#psycopg.pq.OAuthBearerRequestV2.error" title="psycopg.pq.OAuthBearerRequestV2.error"><code class="xref py py-obj docutils literal notranslate"><span class="pre">error</span></code></a> set by the hook.</p>
+<p>The feature requires libpq 19.0 or greater.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
 </div>
 </dd></dl>
 
@@ -1042,6 +1068,8 @@ ID of the transaction (in which case <a class="reference internal" href="#psycop
 <li><a class="reference internal" href="#libpq-capabilities-information">Libpq capabilities information</a><ul>
 <li><a class="reference internal" href="#psycopg.Capabilities"><code class="docutils literal notranslate"><span class="pre">Capabilities</span></code></a><ul>
 <li><a class="reference internal" href="#psycopg.Capabilities.has_full_protocol_version"><code class="docutils literal notranslate"><span class="pre">Capabilities.has_full_protocol_version()</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.Capabilities.has_oauth_hook"><code class="docutils literal notranslate"><span class="pre">Capabilities.has_oauth_hook()</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.Capabilities.has_oauth_hook_v2"><code class="docutils literal notranslate"><span class="pre">Capabilities.has_oauth_hook_v2()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.Capabilities.has_encrypt_password"><code class="docutils literal notranslate"><span class="pre">Capabilities.has_encrypt_password()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.Capabilities.has_hostaddr"><code class="docutils literal notranslate"><span class="pre">Capabilities.has_hostaddr()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.Capabilities.has_pipeline"><code class="docutils literal notranslate"><span class="pre">Capabilities.has_pipeline()</span></code></a></li>
@@ -1142,7 +1170,7 @@ ID of the transaction (in which case <a class="reference internal" href="#psycop
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=e5c01deb"></script>
+</div><script src="../_static/documentation_options.js?v=23f0ff58"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

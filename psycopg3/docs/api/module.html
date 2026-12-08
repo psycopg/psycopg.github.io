@@ -8,7 +8,7 @@
         <link rel="prefetch" href="../_static/psycopg.png" as="image">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>The psycopg module - psycopg 3.3.10 documentation</title>
+        <title>The psycopg module - psycopg 3.4.0.dev1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -174,7 +174,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">psycopg 3.3.10 documentation</div></a>
+      <a href="../index.html"><div class="brand">psycopg 3.4.0.dev1 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -199,7 +199,7 @@
     <img class="sidebar-logo only-dark" src="../_static/psycopg.png" alt="Dark Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">psycopg 3.3.10 documentation</span>
+  <span class="sidebar-brand-text">psycopg 3.4.0.dev1 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -229,6 +229,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../advanced/adapt.html">Data adaptation configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../advanced/prepare.html">Prepared statements</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../advanced/pipeline.html">Pipeline mode support</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../advanced/oauth.html">OAuth authentication</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Psycopg 3 API</a><input aria-label="Toggle navigation of Psycopg 3 API" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
@@ -313,6 +314,26 @@ it also exposes the <a class="reference external" href="https://www.python.org/d
 documentation for details.</p>
 <p>If you need an asynchronous connection use <a class="reference internal" href="connections.html#psycopg.AsyncConnection.connect" title="psycopg.AsyncConnection.connect"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AsyncConnection.connect</span></code></a>
 instead.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="psycopg.connecting_class">
+<span class="sig-prename descclassname"><span class="pre">psycopg.</span></span><span class="sig-name descname"><span class="pre">connecting_class</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pgconn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="pq.html#psycopg.pq.PGconn" title="psycopg.pq.PGconn"><span class="pre">PGconn</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">type</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#psycopg.connecting_class" title="Link to this definition">¶</a></dt>
+<dd><p>Return the class whose <code class="xref py py-obj docutils literal notranslate"><span class="pre">connect()</span></code> method is making a connection.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>pgconn</strong> (<a class="reference internal" href="pq.html#psycopg.pq.PGconn" title="psycopg.pq.PGconn"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pq.PGconn</span></code></a>) – The connection being established.</p>
+</dd>
+</dl>
+<p>Return <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code> if <code class="xref py py-obj docutils literal notranslate"><span class="pre">pgconn</span></code> is not being established by a Psycopg
+connection class, for instance if it was created by
+<a class="reference internal" href="pq.html#psycopg.pq.PGconn.connect_start" title="psycopg.pq.PGconn.connect_start"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pq.PGconn.connect_start()</span></code></a> directly, or if it has already finished
+connecting.</p>
+<p>An <a class="reference internal" href="../advanced/oauth.html#oauth"><span class="std std-ref">authentication data hook</span></a> can use it to know if it is
+serving a sync or an async connection.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
+</div>
 </dd></dl>
 
 <dl class="py data">
@@ -426,6 +447,7 @@ PostgreSQL builtin type, useful for adaptation customisation (see
             <ul>
 <li><a class="reference internal" href="#">The <code class="xref py py-obj docutils literal notranslate"><span class="pre">psycopg</span></code> module</a><ul>
 <li><a class="reference internal" href="#psycopg.connect"><code class="docutils literal notranslate"><span class="pre">connect()</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.connecting_class"><code class="docutils literal notranslate"><span class="pre">connecting_class()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.capabilities"><code class="docutils literal notranslate"><span class="pre">capabilities</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.adapters"><code class="docutils literal notranslate"><span class="pre">adapters</span></code></a></li>
 </ul>
@@ -439,7 +461,7 @@ PostgreSQL builtin type, useful for adaptation customisation (see
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=e5c01deb"></script>
+</div><script src="../_static/documentation_options.js?v=23f0ff58"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

@@ -8,7 +8,7 @@
         <link rel="prefetch" href="../_static/psycopg.png" as="image">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>types – Types information and adapters - psycopg 3.3.10 documentation</title>
+        <title>types – Types information and adapters - psycopg 3.4.0.dev1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -174,7 +174,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">psycopg 3.3.10 documentation</div></a>
+      <a href="../index.html"><div class="brand">psycopg 3.4.0.dev1 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -199,7 +199,7 @@
     <img class="sidebar-logo only-dark" src="../_static/psycopg.png" alt="Dark Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">psycopg 3.3.10 documentation</span>
+  <span class="sidebar-brand-text">psycopg 3.4.0.dev1 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -229,6 +229,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../advanced/adapt.html">Data adaptation configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../advanced/prepare.html">Prepared statements</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../advanced/pipeline.html">Pipeline mode support</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../advanced/oauth.html">OAuth authentication</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Psycopg 3 API</a><input aria-label="Toggle navigation of Psycopg 3 API" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
@@ -992,6 +993,59 @@ which should return a new instance of the object to load. See
 </dd></dl>
 
 </section>
+<section id="catalog-types-wrappers">
+<span id="catalog-api"></span><h2>Catalog types wrappers<a class="headerlink" href="#catalog-types-wrappers" title="Link to this heading">¶</a></h2>
+<p>See <a class="reference internal" href="../basic/pgtypes.html#adapt-catalog"><span class="std std-ref">Catalog types adaptation</span></a> for an introduction.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="psycopg.types.catalog.Lsn">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">psycopg.types.catalog.</span></span><span class="sig-name descname"><span class="pre">Lsn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psycopg.types.catalog.Lsn" title="Link to this definition">¶</a></dt>
+<dd><p>PostgreSQL LSN (Log Sequence Number).</p>
+<p>Subclass of <code class="docutils literal notranslate"><span class="pre">str</span></code> so existing code that receives <code class="docutils literal notranslate"><span class="pre">pg_lsn</span></code> as a plain
+string continues to work. Ordering operators use integer comparison, which
+is correct for LSNs (string ordering is wrong when the hex segments differ
+in digit count, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;F/0&quot;</span></code> vs <code class="docutils literal notranslate"><span class="pre">&quot;10/0&quot;</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – The LSN, either as a string in the PostgreSQL format
+(<code class="docutils literal notranslate"><span class="pre">&quot;16/B374D848&quot;</span></code>) or as the integer it represents.</p>
+</dd>
+</dl>
+<p>The object represents a value of the PostgreSQL <a class="reference external" href="https://www.postgresql.org/docs/current/datatype-pg-lsn.html">pg_lsn</a> type.</p>
+<p>The object is a <code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code> whose value is the LSN in the canonical PostgreSQL
+representation (uppercase, with no leading zeros). <code class="xref py py-obj docutils literal notranslate"><span class="pre">int(lsn)</span></code> returns
+its numeric value.</p>
+<p>Raise <code class="xref py py-obj docutils literal notranslate"><span class="pre">ValueError</span></code> if a string is not a valid LSN, according to the same
+rules of the <code class="sql docutils literal notranslate"><span class="pre">pg_lsn</span></code> input function, and <code class="xref py py-obj docutils literal notranslate"><span class="pre">OverflowError</span></code> if a
+number, or the result of an operation, is outside the unsigned 64 bits
+range.</p>
+<p>Unlike strings, <code class="xref py py-obj docutils literal notranslate"><span class="pre">Lsn</span></code> objects are compared by their numeric value. They
+can be compared with strings too, as long as they are valid LSNs:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">Lsn</span><span class="p">(</span><span class="s2">"10/0"</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">Lsn</span><span class="p">(</span><span class="s2">"F/0"</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Lsn</span><span class="p">(</span><span class="s2">"10/0"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"010/00000000"</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Lsn</span><span class="p">(</span><span class="s2">"10/0"</span><span class="p">)</span> <span class="o">&gt;</span> <span class="s2">"foo"</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="c">...</span>
+<span class="gr">ValueError</span>: <span class="n">invalid Lsn value: 'foo'</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The hash of the object is the hash of its canonical string, so only
+the canonical string can be used to look up an <code class="xref py py-obj docutils literal notranslate"><span class="pre">Lsn</span></code> used as a <code class="xref py py-obj docutils literal notranslate"><span class="pre">dict</span></code>
+key or as a <code class="xref py py-obj docutils literal notranslate"><span class="pre">set</span></code> member.</p>
+</div>
+<p>The object supports the same operations available in PostgreSQL:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Lsn</span> <span class="pre">-</span> <span class="pre">Lsn</span></code> returns the distance in bytes as <code class="xref py py-obj docutils literal notranslate"><span class="pre">int</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Lsn</span> <span class="pre">+</span> <span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">+</span> <span class="pre">Lsn</span></code>, <code class="docutils literal notranslate"><span class="pre">Lsn</span> <span class="pre">-</span> <span class="pre">int</span></code> return a new <code class="xref py py-obj docutils literal notranslate"><span class="pre">Lsn</span></code>.</p></li>
+</ul>
+<p>An <code class="xref py py-obj docutils literal notranslate"><span class="pre">Lsn</span></code> is false if its value is <code class="docutils literal notranslate"><span class="pre">0/0</span></code> (the invalid LSN), true
+otherwise.</p>
+</dd></dl>
+
+</section>
 <section id="hstore-adapters">
 <span id="hstore-api"></span><h2>Hstore adapters<a class="headerlink" href="#hstore-adapters" title="Link to this heading">¶</a></h2>
 <p>See <a class="reference internal" href="../basic/pgtypes.html#adapt-hstore"><span class="std std-ref">Hstore adaptation</span></a> for details.</p>
@@ -1178,6 +1232,10 @@ connections.</p>
 <li><a class="reference internal" href="#psycopg.types.composite.register_composite"><code class="docutils literal notranslate"><span class="pre">register_composite()</span></code></a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#catalog-types-wrappers">Catalog types wrappers</a><ul>
+<li><a class="reference internal" href="#psycopg.types.catalog.Lsn"><code class="docutils literal notranslate"><span class="pre">Lsn</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#hstore-adapters">Hstore adapters</a><ul>
 <li><a class="reference internal" href="#psycopg.types.hstore.register_hstore"><code class="docutils literal notranslate"><span class="pre">register_hstore()</span></code></a></li>
 </ul>
@@ -1197,7 +1255,7 @@ connections.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=e5c01deb"></script>
+</div><script src="../_static/documentation_options.js?v=23f0ff58"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

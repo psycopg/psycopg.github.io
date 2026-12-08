@@ -8,7 +8,7 @@
         <link rel="prefetch" href="../_static/psycopg.png" as="image">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Adapting other PostgreSQL types - psycopg 3.3.10 documentation</title>
+        <title>Adapting other PostgreSQL types - psycopg 3.4.0.dev1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -174,7 +174,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">psycopg 3.3.10 documentation</div></a>
+      <a href="../index.html"><div class="brand">psycopg 3.4.0.dev1 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -199,7 +199,7 @@
     <img class="sidebar-logo only-dark" src="../_static/psycopg.png" alt="Dark Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">psycopg 3.3.10 documentation</span>
+  <span class="sidebar-brand-text">psycopg 3.4.0.dev1 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -229,6 +229,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../advanced/adapt.html">Data adaptation configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../advanced/prepare.html">Prepared statements</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../advanced/pipeline.html">Pipeline mode support</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../advanced/oauth.html">OAuth authentication</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">Psycopg 3 API</a><input aria-label="Toggle navigation of Psycopg 3 API" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -449,8 +450,45 @@ multirange type with its subtype and make it work like the builtin ones.</p>
 </pre></div>
 </div>
 </section>
+<section id="catalog-types-adaptation">
+<span id="adapt-catalog"></span><span id="index-4"></span><h2>Catalog types adaptation<a class="headerlink" href="#catalog-types-adaptation" title="Link to this heading">¶</a></h2>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
+</div>
+<p>PostgreSQL uses some data types mostly in its system catalogs and in its
+administration functions. Psycopg provides the wrappers in the
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">psycopg.types.catalog</span></code> module to work with them. See <a class="reference internal" href="../api/types.html#catalog-api"><span class="std std-ref">Catalog types wrappers</span></a> for
+the details of the objects.</p>
+<section id="lsn">
+<span id="adapt-lsn"></span><span id="index-5"></span><h3>LSN<a class="headerlink" href="#lsn" title="Link to this heading">¶</a></h3>
+<p>PostgreSQL <a class="reference external" href="https://www.postgresql.org/docs/current/datatype-pg-lsn.html">pg_lsn</a> values, representing a position in the write-ahead log,
+are converted to <a class="reference internal" href="../api/types.html#psycopg.types.catalog.Lsn" title="psycopg.types.catalog.Lsn"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Lsn</span></code></a> objects and back.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"select pg_current_wal_lsn()"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+<span class="go">Lsn('A/F6A948F0')</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">psycopg.types.catalog</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lsn</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"select pg_typeof(</span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span> <span class="p">[</span><span class="n">Lsn</span><span class="p">(</span><span class="s2">"16/B374D848"</span><span class="p">)])</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+<span class="go">'pg_lsn'</span>
+</pre></div>
+</div>
+<p><code class="xref py py-obj docutils literal notranslate"><span class="pre">Lsn</span></code> is a <code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code> subclass, so the code that used to receive <code class="sql docutils literal notranslate"><span class="pre">pg_lsn</span></code>
+values as strings will keep working. However, unlike strings, <code class="xref py py-obj docutils literal notranslate"><span class="pre">Lsn</span></code> objects
+compare by position in the log, and support the same arithmetic available
+in PostgreSQL: the difference between two <code class="xref py py-obj docutils literal notranslate"><span class="pre">Lsn</span></code> is a number of bytes, and
+adding or subtracting a number of bytes results in a new <code class="xref py py-obj docutils literal notranslate"><span class="pre">Lsn</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">lsn</span> <span class="o">=</span> <span class="n">Lsn</span><span class="p">(</span><span class="s2">"16/B374D848"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lsn</span> <span class="o">&gt;</span> <span class="s2">"F/0"</span>     <span class="c1"># as a string, it would be lesser</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lsn</span> <span class="o">-</span> <span class="n">Lsn</span><span class="p">(</span><span class="s2">"F/0"</span><span class="p">)</span>
+<span class="go">33075550280</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lsn</span> <span class="o">+</span> <span class="mi">16</span>
+<span class="go">Lsn('16/B374D858')</span>
+</pre></div>
+</div>
+</section>
+</section>
 <section id="hstore-adaptation">
-<span id="adapt-hstore"></span><span id="index-4"></span><h2>Hstore adaptation<a class="headerlink" href="#hstore-adaptation" title="Link to this heading">¶</a></h2>
+<span id="adapt-hstore"></span><span id="index-6"></span><h2>Hstore adaptation<a class="headerlink" href="#hstore-adaptation" title="Link to this heading">¶</a></h2>
 <p>The <a class="reference external" href="https://www.postgresql.org/docs/current/static/hstore.html"><code class="sql docutils literal notranslate"><span class="pre">hstore</span></code></a> data type is a key-value store embedded in PostgreSQL. It
 supports GiST or GIN indexes allowing search by keys or key/value pairs as
 well as regular BTree indexes for equality, uniqueness etc.</p>
@@ -484,7 +522,7 @@ adapter is registered.</p>
 </div>
 </section>
 <section id="geometry-adaptation-using-shapely">
-<span id="adapt-shapely"></span><span id="index-5"></span><h2>Geometry adaptation using Shapely<a class="headerlink" href="#geometry-adaptation-using-shapely" title="Link to this heading">¶</a></h2>
+<span id="adapt-shapely"></span><span id="index-7"></span><h2>Geometry adaptation using Shapely<a class="headerlink" href="#geometry-adaptation-using-shapely" title="Link to this heading">¶</a></h2>
 <p>When using the <a class="reference external" href="https://postgis.net/">PostGIS</a> extension, it can be useful to retrieve <a class="reference external" href="https://postgis.net/docs/geometry.html">geometry</a>
 values and have them automatically converted to <a class="reference external" href="https://github.com/Toblerity/Shapely">Shapely</a> instances. Likewise,
 you may want to store such instances in the database and have the conversion
@@ -600,6 +638,10 @@ connection or cursor), other connections and cursors will be unaffected:</p>
 </li>
 <li><a class="reference internal" href="#range-adaptation">Range adaptation</a></li>
 <li><a class="reference internal" href="#multirange-adaptation">Multirange adaptation</a></li>
+<li><a class="reference internal" href="#catalog-types-adaptation">Catalog types adaptation</a><ul>
+<li><a class="reference internal" href="#lsn">LSN</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#hstore-adaptation">Hstore adaptation</a></li>
 <li><a class="reference internal" href="#geometry-adaptation-using-shapely">Geometry adaptation using Shapely</a></li>
 </ul>
@@ -613,7 +655,7 @@ connection or cursor), other connections and cursors will be unaffected:</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=e5c01deb"></script>
+</div><script src="../_static/documentation_options.js?v=23f0ff58"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

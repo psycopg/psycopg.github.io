@@ -3,12 +3,12 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="The psycopg module" href="module.html"><link rel="prev" title="Pipeline mode support" href="../advanced/pipeline.html">
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="The psycopg module" href="module.html"><link rel="prev" title="OAuth authentication" href="../advanced/oauth.html">
         <link rel="prefetch" href="../_static/psycopg.png" as="image">
         <link rel="prefetch" href="../_static/psycopg.png" as="image">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Psycopg 3 API - psycopg 3.3.10 documentation</title>
+        <title>Psycopg 3 API - psycopg 3.4.0.dev1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -174,7 +174,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">psycopg 3.3.10 documentation</div></a>
+      <a href="../index.html"><div class="brand">psycopg 3.4.0.dev1 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -199,7 +199,7 @@
     <img class="sidebar-logo only-dark" src="../_static/psycopg.png" alt="Dark Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">psycopg 3.3.10 documentation</span>
+  <span class="sidebar-brand-text">psycopg 3.4.0.dev1 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -229,6 +229,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../advanced/adapt.html">Data adaptation configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../advanced/prepare.html">Prepared statements</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../advanced/pipeline.html">Pipeline mode support</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../advanced/oauth.html">OAuth authentication</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current has-children current-page"><a class="current reference internal" href="#">Psycopg 3 API</a><input aria-label="Toggle navigation of Psycopg 3 API" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -298,6 +299,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="module.html">The <code class="xref py py-obj docutils literal notranslate"><span class="pre">psycopg</span></code> module</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="module.html#psycopg.connect"><code class="docutils literal notranslate"><span class="pre">connect()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="module.html#psycopg.connecting_class"><code class="docutils literal notranslate"><span class="pre">connecting_class()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="module.html#psycopg.capabilities"><code class="docutils literal notranslate"><span class="pre">capabilities</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="module.html#psycopg.adapters"><code class="docutils literal notranslate"><span class="pre">adapters</span></code></a></li>
 </ul>
@@ -379,6 +381,7 @@
 <li class="toctree-l2"><a class="reference internal" href="types.html#range-adapters">Range adapters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="types.html#multirange-adapters">Multirange adapters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="types.html#composite-adapters">Composite adapters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="types.html#catalog-types-wrappers">Catalog types wrappers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="types.html#hstore-adapters">Hstore adapters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="types.html#shapely-adapters">Shapely adapters</a></li>
 </ul>
@@ -394,6 +397,7 @@
 <li class="toctree-l2"><a class="reference internal" href="pq.html#pq-module-implementations"><code class="docutils literal notranslate"><span class="pre">pq</span></code> module implementations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pq.html#module-content">Module content</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pq.html#objects-wrapping-libpq-structures-and-functions">Objects wrapping libpq structures and functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pq.html#authentication-data-hooks">Authentication data hooks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pq.html#data-structures">Data structures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pq.html#enumerations">Enumerations</a></li>
 </ul>
@@ -429,14 +433,14 @@
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="../advanced/pipeline.html">
+          <a class="prev-page" href="../advanced/oauth.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Pipeline mode support</div>
+                <div class="title">OAuth authentication</div>
                 
               </div>
             </a>
@@ -463,7 +467,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=e5c01deb"></script>
+</div><script src="../_static/documentation_options.js?v=23f0ff58"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
