@@ -459,6 +459,13 @@ multirange type with its subtype and make it work like the builtin ones.</p>
 administration functions. Psycopg provides the wrappers in the
 <code class="xref py py-obj docutils literal notranslate"><span class="pre">psycopg.types.catalog</span></code> module to work with them. See <a class="reference internal" href="../api/types.html#catalog-api"><span class="std std-ref">Catalog types wrappers</span></a> for
 the details of the objects.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Values of type <code class="sql docutils literal notranslate"><span class="pre">oid</span></code> are not handled by this module: they are loaded
+as Python <code class="xref py py-obj docutils literal notranslate"><span class="pre">int</span></code>. If you need to pass an <code class="xref py py-obj docutils literal notranslate"><span class="pre">int</span></code> to PostgreSQL as an
+<code class="sql docutils literal notranslate"><span class="pre">oid</span></code> you can use the <a class="reference internal" href="../api/types.html#psycopg.types.numeric.Oid" title="psycopg.types.numeric.Oid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Oid</span></code></a> wrapper (see
+<a class="reference internal" href="../api/types.html#numeric-wrappers"><span class="std std-ref">Numeric wrappers</span></a>).</p>
+</div>
 <section id="lsn">
 <span id="adapt-lsn"></span><span id="index-5"></span><h3>LSN<a class="headerlink" href="#lsn" title="Link to this heading">¶</a></h3>
 <p>PostgreSQL <a class="reference external" href="https://www.postgresql.org/docs/current/datatype-pg-lsn.html">pg_lsn</a> values, representing a position in the write-ahead log,
@@ -486,9 +493,90 @@ adding or subtracting a number of bytes results in a new <code class="xref py py
 </pre></div>
 </div>
 </section>
+<section id="transaction-and-command-identifiers">
+<span id="adapt-xid"></span><span id="index-6"></span><h3>Transaction and command identifiers<a class="headerlink" href="#transaction-and-command-identifiers" title="Link to this heading">¶</a></h3>
+<p>PostgreSQL <a class="reference external" href="https://www.postgresql.org/docs/current/datatype-oid.html">transaction and command identifiers</a> (the types <code class="sql docutils literal notranslate"><span class="pre">xid</span></code>,
+<code class="sql docutils literal notranslate"><span class="pre">xid8</span></code>, <code class="sql docutils literal notranslate"><span class="pre">cid</span></code>), which you can find for instance in the <a class="reference external" href="https://www.postgresql.org/docs/current/ddl-system-columns.html">system
+columns</a> of the tables, are converted to <a class="reference internal" href="../api/types.html#psycopg.types.catalog.Xid" title="psycopg.types.catalog.Xid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Xid</span></code></a>,
+<a class="reference internal" href="../api/types.html#psycopg.types.catalog.Xid8" title="psycopg.types.catalog.Xid8"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Xid8</span></code></a>, <a class="reference internal" href="../api/types.html#psycopg.types.catalog.Cid" title="psycopg.types.catalog.Cid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Cid</span></code></a> objects and back.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"select xmin, cmin from mytable"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
+<span class="go">(Xid('13885464'), Cid('1'))</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"select pg_current_xact_id()"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+<span class="go">Xid8('4308852760')</span>
+</pre></div>
+</div>
+<p>These objects are <code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code> subclasses, so the code that used to receive these
+values as strings will keep working. <code class="xref py py-obj docutils literal notranslate"><span class="pre">int(obj)</span></code> returns their numeric value.</p>
+<p>They only support the same operations available in PostgreSQL: they can all
+be compared for equality, but only <code class="xref py py-obj docutils literal notranslate"><span class="pre">Xid8</span></code> can be ordered, and it is ordered
+numerically. Trying to order <code class="xref py py-obj docutils literal notranslate"><span class="pre">Xid</span></code> or <code class="xref py py-obj docutils literal notranslate"><span class="pre">Cid</span></code> raises <code class="xref py py-obj docutils literal notranslate"><span class="pre">TypeError</span></code>: the 32 bits
+transaction counter wraps around, so a larger <code class="sql docutils literal notranslate"><span class="pre">xid</span></code> is not necessarily a
+more recent one.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">psycopg.types.catalog</span><span class="w"> </span><span class="kn">import</span> <span class="n">Xid</span><span class="p">,</span> <span class="n">Xid8</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">xid8</span> <span class="o">=</span> <span class="n">Xid8</span><span class="p">(</span><span class="mi">4308852760</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">xid8</span><span class="o">.</span><span class="n">epoch</span><span class="p">,</span> <span class="n">xid8</span><span class="o">.</span><span class="n">xid</span>
+<span class="go">(1, Xid('13885464'))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">xid8</span> <span class="o">&gt;</span> <span class="s2">"999"</span>    <span class="c1"># as a string, it would be lesser</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Xid</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">Xid</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="c">...</span>
+<span class="gr">TypeError</span>: <span class="n">Xid objects cannot be ordered</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><a class="reference internal" href="../api/types.html#psycopg.types.catalog.Xid" title="psycopg.types.catalog.Xid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">psycopg.types.catalog.Xid</span></code></a> is not related to <a class="reference internal" href="../api/objects.html#psycopg.Xid" title="psycopg.Xid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">psycopg.Xid</span></code></a>, which
+identifies a transaction in the <a class="reference internal" href="transactions.html#two-phase-commit"><span class="std std-ref">two-phase commit protocol</span></a>.</p>
+</div>
+</section>
+<section id="tuple-identifiers">
+<span id="adapt-tid"></span><span id="index-7"></span><h3>Tuple identifiers<a class="headerlink" href="#tuple-identifiers" title="Link to this heading">¶</a></h3>
+<p>PostgreSQL <a class="reference external" href="https://www.postgresql.org/docs/current/datatype-oid.html">tuple identifiers</a> (the type <code class="sql docutils literal notranslate"><span class="pre">tid</span></code>), such as the <a class="reference external" href="https://www.postgresql.org/docs/current/ddl-system-columns.html#DDL-SYSTEM-COLUMNS-CTID">ctid</a>
+system column, are converted to <a class="reference internal" href="../api/types.html#psycopg.types.catalog.Tid" title="psycopg.types.catalog.Tid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Tid</span></code></a> objects and back.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">tid</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"select ctid from mytable"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tid</span>
+<span class="go">Tid('(0,1)')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tid</span><span class="o">.</span><span class="n">block</span><span class="p">,</span> <span class="n">tid</span><span class="o">.</span><span class="n">offset</span>
+<span class="go">(0, 1)</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">psycopg.types.catalog</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tid</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"select * from mytable where ctid = </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="p">[</span><span class="n">Tid</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)])</span>
+</pre></div>
+</div>
+<p><code class="xref py py-obj docutils literal notranslate"><span class="pre">Tid</span></code> is a <code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code> subclass too. Unlike strings, <code class="xref py py-obj docutils literal notranslate"><span class="pre">Tid</span></code> objects are ordered by
+their position in the table.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">Tid</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">Tid</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>      <span class="c1"># as strings, it would be lesser</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</section>
+<section id="catalog-vectors">
+<span id="adapt-catalog-vectors"></span><span id="index-8"></span><h3>Catalog vectors<a class="headerlink" href="#catalog-vectors" title="Link to this heading">¶</a></h3>
+<p>PostgreSQL <code class="sql docutils literal notranslate"><span class="pre">int2vector</span></code> and <code class="sql docutils literal notranslate"><span class="pre">oidvector</span></code> values, which are only
+used in the system catalogs (for instance in <a class="reference external" href="https://www.postgresql.org/docs/current/catalog-pg-index.html">pg_index</a>), are returned as
+strings by default. This is not very practical, but it is the way these types
+have always been loaded.</p>
+<p>If you prefer to receive them as sequences of numbers, you can call
+<a class="reference internal" href="../api/types.html#psycopg.types.catalog.register_catalog_vectors" title="psycopg.types.catalog.register_catalog_vectors"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_catalog_vectors()</span></code></a> on the context where you
+want to change the behaviour (or globally). The values will then be converted
+to <a class="reference internal" href="../api/types.html#psycopg.types.catalog.Int2Vector" title="psycopg.types.catalog.Int2Vector"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Int2Vector</span></code></a> and <a class="reference internal" href="../api/types.html#psycopg.types.catalog.OidVector" title="psycopg.types.catalog.OidVector"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OidVector</span></code></a>
+objects, which are <code class="xref py py-obj docutils literal notranslate"><span class="pre">tuple</span></code> subclasses, and back.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">query</span> <span class="o">=</span> <span class="s2">"select indkey, indclass from pg_index where indexrelid = </span><span class="si">%s</span><span class="s2">::regclass"</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="p">[</span><span class="s2">"pg_class_relname_nsp_index"</span><span class="p">])</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
+<span class="go">('2 3', '10028 1981')</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">psycopg.types.catalog</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_catalog_vectors</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">register_catalog_vectors</span><span class="p">(</span><span class="n">conn</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="p">[</span><span class="s2">"pg_class_relname_nsp_index"</span><span class="p">])</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
+<span class="go">(Int2Vector((2, 3)), OidVector((10028, 1981)))</span>
+</pre></div>
+</div>
+</section>
 </section>
 <section id="hstore-adaptation">
-<span id="adapt-hstore"></span><span id="index-6"></span><h2>Hstore adaptation<a class="headerlink" href="#hstore-adaptation" title="Link to this heading">¶</a></h2>
+<span id="adapt-hstore"></span><span id="index-9"></span><h2>Hstore adaptation<a class="headerlink" href="#hstore-adaptation" title="Link to this heading">¶</a></h2>
 <p>The <a class="reference external" href="https://www.postgresql.org/docs/current/static/hstore.html"><code class="sql docutils literal notranslate"><span class="pre">hstore</span></code></a> data type is a key-value store embedded in PostgreSQL. It
 supports GiST or GIN indexes allowing search by keys or key/value pairs as
 well as regular BTree indexes for equality, uniqueness etc.</p>
@@ -522,7 +610,7 @@ adapter is registered.</p>
 </div>
 </section>
 <section id="geometry-adaptation-using-shapely">
-<span id="adapt-shapely"></span><span id="index-7"></span><h2>Geometry adaptation using Shapely<a class="headerlink" href="#geometry-adaptation-using-shapely" title="Link to this heading">¶</a></h2>
+<span id="adapt-shapely"></span><span id="index-10"></span><h2>Geometry adaptation using Shapely<a class="headerlink" href="#geometry-adaptation-using-shapely" title="Link to this heading">¶</a></h2>
 <p>When using the <a class="reference external" href="https://postgis.net/">PostGIS</a> extension, it can be useful to retrieve <a class="reference external" href="https://postgis.net/docs/geometry.html">geometry</a>
 values and have them automatically converted to <a class="reference external" href="https://github.com/Toblerity/Shapely">Shapely</a> instances. Likewise,
 you may want to store such instances in the database and have the conversion
@@ -640,6 +728,9 @@ connection or cursor), other connections and cursors will be unaffected:</p>
 <li><a class="reference internal" href="#multirange-adaptation">Multirange adaptation</a></li>
 <li><a class="reference internal" href="#catalog-types-adaptation">Catalog types adaptation</a><ul>
 <li><a class="reference internal" href="#lsn">LSN</a></li>
+<li><a class="reference internal" href="#transaction-and-command-identifiers">Transaction and command identifiers</a></li>
+<li><a class="reference internal" href="#tuple-identifiers">Tuple identifiers</a></li>
+<li><a class="reference internal" href="#catalog-vectors">Catalog vectors</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#hstore-adaptation">Hstore adaptation</a></li>
