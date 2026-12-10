@@ -533,26 +533,43 @@ compatible.</p>
 <p>In this example the customised adaptation takes effect only on the connection
 <code class="xref py py-obj docutils literal notranslate"><span class="pre">conn</span></code> and on any cursor created from it, not on other connections.</p>
 </section>
-<section id="example-handling-the-infinity-date">
-<span id="adapt-example-inf-date"></span><h2>Example: handling the infinity date<a class="headerlink" href="#example-handling-the-infinity-date" title="Link to this heading">¶</a></h2>
-<p>Suppose you want to work with the “infinity” date which is available in
-PostgreSQL but not handled by Python:</p>
+<section id="example-handling-out-of-range-dates">
+<span id="adapt-example-out-of-range-dates"></span><span id="adapt-example-inf-date"></span><h2>Example: handling out-of-range dates<a class="headerlink" href="#example-handling-out-of-range-dates" title="Link to this heading">¶</a></h2>
+<p>Suppose you want to work with dates available in PostgreSQL but <a class="reference internal" href="../basic/adapt.html#date-time-limits"><span class="std std-ref">not
+handled by Python</span></a>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT 'infinity'::date"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
 <span class="gt">Traceback (most recent call last):</span>
 <span class="w">   </span><span class="c">...</span>
 <span class="gr">DataError</span>: <span class="n">date too large (after year 10K): 'infinity'</span>
 </pre></div>
 </div>
-<p>One possibility would be to store Python’s <a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.date.max" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">datetime.date.max</span></code></a> as PostgreSQL
-infinity. For this, let’s create a subclass for the dumper and the loader and
-register them in the working scope (globally or just on a connection or
-cursor):</p>
+<p>One possibility would be, when loading from the database, to clamp every
+out-of-range date to <code class="xref py py-obj docutils literal notranslate"><span class="pre">max</span></code> and <code class="xref py py-obj docutils literal notranslate"><span class="pre">min</span></code> and, when dumping Python dates to the
+database, to store <code class="xref py py-obj docutils literal notranslate"><span class="pre">date.</span></code><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.date.max" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">max</span></code></a>/<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.date.min" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">min</span></code></a> as
+PostgreSQL <code class="sql docutils literal notranslate"><span class="pre">infinity</span></code>/<code class="sql docutils literal notranslate"><span class="pre">-infinity</span></code>.</p>
+<p>To implement this policy, we can create a subclass of the default loader and
+dumper, and register them in the working scope (globally or just on a
+connection or cursor):</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
-
-<span class="c1"># Subclass existing adapters so that the base case is handled normally.</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">psycopg</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">psycopg.types.datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">DateLoader</span><span class="p">,</span> <span class="n">DateDumper</span>
 
+<span class="c1"># Subclass existing adapters so that the base case is handled normally.</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">InfDateLoader</span><span class="p">(</span><span class="n">DateLoader</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Date loader clamping out-of-range values to min/max."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">psycopg</span><span class="o">.</span><span class="n">DataError</span><span class="p">:</span>
+            <span class="n">sdata</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="s2">"utf-8"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">sdata</span> <span class="o">==</span> <span class="s2">"-infinity"</span> <span class="ow">or</span> <span class="n">sdata</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"BC"</span><span class="p">):</span>
+                <span class="k">return</span> <span class="n">date</span><span class="o">.</span><span class="n">min</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">date</span><span class="o">.</span><span class="n">max</span>
+
 <span class="k">class</span><span class="w"> </span><span class="nc">InfDateDumper</span><span class="p">(</span><span class="n">DateDumper</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Date dumper storing min/max as infinity."""</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dump</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">obj</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">obj</span> <span class="o">==</span> <span class="n">date</span><span class="o">.</span><span class="n">max</span><span class="p">:</span>
             <span class="k">return</span> <span class="sa">b</span><span class="s2">"infinity"</span>
@@ -561,24 +578,20 @@ cursor):</p>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">InfDateLoader</span><span class="p">(</span><span class="n">DateLoader</span><span class="p">):</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">data</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">"infinity"</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">date</span><span class="o">.</span><span class="n">max</span>
-        <span class="k">elif</span> <span class="n">data</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">"-infinity"</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">date</span><span class="o">.</span><span class="n">min</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-
 <span class="c1"># The new classes can be registered globally, on a connection, on a cursor</span>
-<span class="n">cur</span><span class="o">.</span><span class="n">adapters</span><span class="o">.</span><span class="n">register_dumper</span><span class="p">(</span><span class="n">date</span><span class="p">,</span> <span class="n">InfDateDumper</span><span class="p">)</span>
 <span class="n">cur</span><span class="o">.</span><span class="n">adapters</span><span class="o">.</span><span class="n">register_loader</span><span class="p">(</span><span class="s2">"date"</span><span class="p">,</span> <span class="n">InfDateLoader</span><span class="p">)</span>
+<span class="n">cur</span><span class="o">.</span><span class="n">adapters</span><span class="o">.</span><span class="n">register_dumper</span><span class="p">(</span><span class="n">date</span><span class="p">,</span> <span class="n">InfDateDumper</span><span class="p">)</span>
 
 <span class="n">cur</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT </span><span class="si">%s</span><span class="s2">::text, </span><span class="si">%s</span><span class="s2">::text"</span><span class="p">,</span> <span class="p">[</span><span class="n">date</span><span class="p">(</span><span class="mi">2020</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">31</span><span class="p">),</span> <span class="n">date</span><span class="o">.</span><span class="n">max</span><span class="p">])</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
 <span class="c1"># ('2020-12-31', 'infinity')</span>
-<span class="n">cur</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT '2020-12-31'::date, 'infinity'::date"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
+<span class="n">cur</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT '2020-12-31'::date, '12000-01-01'::date"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
 <span class="c1"># (datetime.date(2020, 12, 31), datetime.date(9999, 12, 31))</span>
 </pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p>The <a class="reference internal" href="../api/types.html#psycopg.types.datetime.register_infinity_adapters" title="psycopg.types.datetime.register_infinity_adapters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_infinity_adapters()</span></code></a> function
+provides a ready-made version of this mapping for dates and timestamps.</p>
 </div>
 </section>
 </section>
@@ -642,7 +655,7 @@ cursor):</p>
 <li><a class="reference internal" href="#writing-a-custom-adapter-xml">Writing a custom adapter: XML</a></li>
 <li><a class="reference internal" href="#example-converting-empty-strings-to-null">Example: converting empty strings to NULL</a></li>
 <li><a class="reference internal" href="#example-postgresql-numeric-to-python-float">Example: PostgreSQL numeric to Python float</a></li>
-<li><a class="reference internal" href="#example-handling-the-infinity-date">Example: handling the infinity date</a></li>
+<li><a class="reference internal" href="#example-handling-out-of-range-dates">Example: handling out-of-range dates</a></li>
 </ul>
 </li>
 </ul>

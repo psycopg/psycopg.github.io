@@ -667,9 +667,11 @@ Python date). There is also the perversity that valid Postgres dates, greater
 than Python <code class="xref py py-obj docutils literal notranslate"><span class="pre">date.max</span></code> but arguably less than infinity, will still
 overflow.</p>
 <p>In Psycopg 3, every date greater than year 9999 will overflow, including
-infinity. If you would like to customize this mapping (for instance flattening
-every date past Y10K to <code class="xref py py-obj docutils literal notranslate"><span class="pre">date.max</span></code>) you can subclass and adapt the
-appropriate loaders: take a look at <a class="reference internal" href="../advanced/adapt.html#adapt-example-inf-date"><span class="std std-ref">this example</span></a> to see how.</p>
+infinity. If you would like to map Python <code class="xref py py-obj docutils literal notranslate"><span class="pre">min</span></code>/<code class="xref py py-obj docutils literal notranslate"><span class="pre">max</span></code> to infinities you can
+use the function <a class="reference internal" href="../api/types.html#psycopg.types.datetime.register_infinity_adapters" title="psycopg.types.datetime.register_infinity_adapters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_infinity_adapters()</span></code></a>. For
+further customization of the mapping (for example flattening every date past
+Y10K to <code class="xref py py-obj docutils literal notranslate"><span class="pre">date.max</span></code>) you can subclass and adapt the appropriate loaders: take
+a look at <a class="reference internal" href="../advanced/adapt.html#adapt-example-out-of-range-dates"><span class="std std-ref">this example</span></a> to see how.</p>
 </section>
 <section id="what-s-new-in-psycopg-3">
 <span id="whats-new"></span><h2>What’s new in Psycopg 3<a class="headerlink" href="#what-s-new-in-psycopg-3" title="Link to this heading">¶</a></h2>

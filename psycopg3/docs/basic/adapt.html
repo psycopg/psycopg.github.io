@@ -502,15 +502,32 @@ offset, for instance by a <a class="reference external" href="https://docs.pytho
 <p>PostgreSQL date and time objects can represent values that cannot be
 represented by the Python <a class="reference external" href="https://docs.python.org/3/library/datetime.html#module-datetime" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">datetime</span></code></a> objects:</p>
 <ul class="simple">
-<li><p>dates and timestamps after the year 9999, the special value “infinity”;</p></li>
-<li><p>dates and timestamps before the year 1, the special value “-infinity”;</p></li>
+<li><p>dates and timestamps after the year 9999, the special value <code class="sql docutils literal notranslate"><span class="pre">infinity</span></code>;</p></li>
+<li><p>dates and timestamps before the year 1, the special value <code class="sql docutils literal notranslate"><span class="pre">-infinity</span></code>;</p></li>
 <li><p>the time 24:00:00.</p></li>
 </ul>
 <p>Loading these values will raise a <a class="reference internal" href="../api/errors.html#psycopg.DataError" title="psycopg.DataError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DataError</span></code></a>.</p>
-<p>If you need to handle these values you can define your own mapping (for
-instance mapping every value greater than <a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.date.max" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">datetime.date.max</span></code></a> to <code class="xref py py-obj docutils literal notranslate"><span class="pre">date.max</span></code>,
-or the time 24:00 to 00:00) and write a subclass of the default loaders
-implementing the added capability; please see <a class="reference internal" href="../advanced/adapt.html#adapt-example-inf-date"><span class="std std-ref">this example</span></a> for reference.</p>
+<p>If you only need to handle the PostgreSQL values <code class="sql docutils literal notranslate"><span class="pre">infinity</span></code> and
+<code class="sql docutils literal notranslate"><span class="pre">-infinity</span></code> you can use the
+<a class="reference internal" href="../api/types.html#psycopg.types.datetime.register_infinity_adapters" title="psycopg.types.datetime.register_infinity_adapters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_infinity_adapters()</span></code></a> function, which maps
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">date.</span></code><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.date.min" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">min</span></code></a>/<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.date.max" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">max</span></code></a> and <code class="xref py py-obj docutils literal notranslate"><span class="pre">datetime.</span></code><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.datetime.min" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">min</span></code></a>/<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.datetime.max" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">max</span></code></a> to infinities:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">psycopg.types.datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_infinity_adapters</span>
+
+<span class="n">register_infinity_adapters</span><span class="p">(</span><span class="n">conn</span><span class="p">)</span>
+
+<span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"select </span><span class="si">%s</span><span class="s2">::text"</span><span class="p">,</span> <span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">date</span><span class="o">.</span><span class="n">max</span><span class="p">,))</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+<span class="c1"># 'infinity'</span>
+
+<span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"select 'infinity'::date"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+<span class="c1"># datetime.date(9999, 12, 31)</span>
+</pre></div>
+</div>
+<p>For other cases you can define your own mapping (for instance mapping every
+value greater than the maximum to <code class="xref py py-obj docutils literal notranslate"><span class="pre">date.max</span></code>, or the time 24:00 to 00:00) and
+write a subclass of the default loaders implementing the added capability;
+please see <a class="reference internal" href="../advanced/adapt.html#adapt-example-out-of-range-dates"><span class="std std-ref">this example</span></a> for
+reference.</p>
 </section>
 <section id="datestyle-and-intervalstyle-limits">
 <span id="datestyle"></span><span id="index-5"></span><h3>DateStyle and IntervalStyle limits<a class="headerlink" href="#datestyle-and-intervalstyle-limits" title="Link to this heading">¶</a></h3>

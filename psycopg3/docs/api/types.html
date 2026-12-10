@@ -498,6 +498,35 @@ supported are <a class="reference internal" href="#psycopg.types.range.RangeInfo
 </dd></dl>
 
 </section>
+<section id="date-time-adapters">
+<span id="datetime-adapters"></span><h2>Date/time adapters<a class="headerlink" href="#date-time-adapters" title="Link to this heading">¶</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="psycopg.types.datetime.register_infinity_adapters">
+<span class="sig-prename descclassname"><span class="pre">psycopg.types.datetime.</span></span><span class="sig-name descname"><span class="pre">register_infinity_adapters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="abc.html#psycopg.abc.AdaptContext" title="psycopg.abc.AdaptContext"><span class="pre">AdaptContext</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psycopg.types.datetime.register_infinity_adapters" title="Link to this definition">¶</a></dt>
+<dd><p>Map Python’s <code class="xref py py-obj docutils literal notranslate"><span class="pre">date</span></code> and <code class="xref py py-obj docutils literal notranslate"><span class="pre">datetime</span></code> extremes to PostgreSQL infinities.</p>
+<p>Register adapters converting PostgreSQL <code class="sql docutils literal notranslate"><span class="pre">infinity</span></code>/<code class="sql docutils literal notranslate"><span class="pre">-infinity</span></code>
+dates and timestamps to <code class="xref py py-obj docutils literal notranslate"><span class="pre">date</span></code>.<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.date.max" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">max</span></code></a>/<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.date.min" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">min</span></code></a> and <code class="xref py py-obj docutils literal notranslate"><span class="pre">datetime</span></code>.<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.datetime.max" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">max</span></code></a>/<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.datetime.min" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">min</span></code></a>, and back. Infinite timestamps with timezone
+load as UTC datetimes.</p>
+<p>Note that, after registration, the Python <code class="xref py py-obj docutils literal notranslate"><span class="pre">max</span></code> and <code class="xref py py-obj docutils literal notranslate"><span class="pre">min</span></code> values cannot
+be used to represent their own finite values anymore, as they are dumped as
+infinity. Finite values which are valid in PostgreSQL but out of the Python
+range, such as the date 12000-01-01, still raise <a class="reference internal" href="errors.html#psycopg.DataError" title="psycopg.DataError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DataError</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>context</strong> – The context where to register the adapters. If <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code>,
+register them globally.</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../basic/adapt.html#date-time-limits"><span class="std std-ref">Date and time limits in Python</span></a></p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
+</div>
+</dd></dl>
+
+</section>
 <section id="json-adapters">
 <span id="id1"></span><h2>JSON adapters<a class="headerlink" href="#json-adapters" title="Link to this heading">¶</a></h2>
 <p>See <a class="reference internal" href="../basic/adapt.html#adapt-json"><span class="std std-ref">JSON adaptation</span></a> for details.</p>
@@ -1363,6 +1392,10 @@ connections.</p>
 <li><a class="reference internal" href="#psycopg.types.TypesRegistry.get_by_subtype"><code class="docutils literal notranslate"><span class="pre">TypesRegistry.get_by_subtype()</span></code></a></li>
 </ul>
 </li>
+</ul>
+</li>
+<li><a class="reference internal" href="#date-time-adapters">Date/time adapters</a><ul>
+<li><a class="reference internal" href="#psycopg.types.datetime.register_infinity_adapters"><code class="docutils literal notranslate"><span class="pre">register_infinity_adapters()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#json-adapters">JSON adapters</a><ul>
