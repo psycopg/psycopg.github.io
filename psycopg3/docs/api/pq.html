@@ -638,6 +638,48 @@ the connection client encoding.</p>
 </dl>
 </dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py" id="psycopg.pq.PGconn.set_error_verbosity">
+<span class="sig-name descname"><span class="pre">set_error_verbosity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">verbosity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#psycopg.pq.ErrorVerbosity" title="psycopg.pq.ErrorVerbosity"><span class="pre">ErrorVerbosity</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#psycopg.pq.ErrorVerbosity" title="psycopg.pq.ErrorVerbosity"><span class="pre">ErrorVerbosity</span></a></span></span><a class="headerlink" href="#psycopg.pq.PGconn.set_error_verbosity" title="Link to this definition">¶</a></dt>
+<dd><p>Set the verbosity of the error messages returned by the connection.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>verbosity</strong> – the verbosity to use.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the previous verbosity.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="errors.html#psycopg.OperationalError" title="psycopg.OperationalError"><strong>OperationalError</strong></a> – if the connection is closed.</p>
+</dd>
+</dl>
+<p>See <code class="docutils literal notranslate"><a class="reference external" href="https://www.postgresql.org/docs/19/libpq-control.html#LIBPQ-PQSETERRORVERBOSITY"><span class="pre">PQsetErrorVerbosity()</span></a></code> for details.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psycopg.pq.PGconn.set_error_context_visibility">
+<span class="sig-name descname"><span class="pre">set_error_context_visibility</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">visibility</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#psycopg.pq.ContextVisibility" title="psycopg.pq.ContextVisibility"><span class="pre">ContextVisibility</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#psycopg.pq.ContextVisibility" title="psycopg.pq.ContextVisibility"><span class="pre">ContextVisibility</span></a></span></span><a class="headerlink" href="#psycopg.pq.PGconn.set_error_context_visibility" title="Link to this definition">¶</a></dt>
+<dd><p>Set when the context field is included in the error messages.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>visibility</strong> – when to include the context field.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the previous visibility.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="errors.html#psycopg.OperationalError" title="psycopg.OperationalError"><strong>OperationalError</strong></a> – if the connection is closed.</p>
+</dd>
+</dl>
+<p>See <code class="docutils literal notranslate"><a class="reference external" href="https://www.postgresql.org/docs/19/libpq-control.html#LIBPQ-PQSETERRORCONTEXTVISIBILITY"><span class="pre">PQsetErrorContextVisibility()</span></a></code> for details.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
+</div>
+</dd></dl>
+
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psycopg.pq.PGconn.protocol_version">
 <span class="sig-name descname"><span class="pre">protocol_version</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#psycopg.pq.PGconn.protocol_version" title="Link to this definition">¶</a></dt>
@@ -722,6 +764,37 @@ but none was available.</p>
 <span class="sig-name descname"><span class="pre">ssl_in_use</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><a class="headerlink" href="#psycopg.pq.PGconn.ssl_in_use" title="Link to this definition">¶</a></dt>
 <dd><p>True if the connection uses SSL.</p>
 <p>See <code class="docutils literal notranslate"><a class="reference external" href="https://www.postgresql.org/docs/19/libpq-status.html#LIBPQ-PQSSLINUSE"><span class="pre">PQsslInUse()</span></a></code> for details.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psycopg.pq.PGconn.ssl_attribute">
+<span class="sig-name descname"><span class="pre">ssl_attribute</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bytes</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#psycopg.pq.PGconn.ssl_attribute" title="Link to this definition">¶</a></dt>
+<dd><p>Return an SSL attribute of the connection.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> – the attribute name, for instance <code class="docutils literal notranslate"><span class="pre">b&quot;cipher&quot;</span></code> or
+<code class="docutils literal notranslate"><span class="pre">b&quot;protocol&quot;</span></code>. <a class="reference internal" href="#psycopg.pq.PGconn.ssl_attribute_names" title="psycopg.pq.PGconn.ssl_attribute_names"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ssl_attribute_names</span></code></a> lists the names libpq
+reports for this connection.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the value of the attribute, or <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code> if the connection
+is not encrypted or the name is not known.</p>
+</dd>
+</dl>
+<p>See <code class="docutils literal notranslate"><a class="reference external" href="https://www.postgresql.org/docs/19/libpq-status.html#LIBPQ-PQSSLATTRIBUTE"><span class="pre">PQsslAttribute()</span></a></code> for details.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
+</div>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.PGconn.ssl_attribute_names">
+<span class="sig-name descname"><span class="pre">ssl_attribute_names</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">bytes</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#psycopg.pq.PGconn.ssl_attribute_names" title="Link to this definition">¶</a></dt>
+<dd><p>The SSL attribute names available for <a class="reference internal" href="#psycopg.pq.PGconn.ssl_attribute" title="psycopg.pq.PGconn.ssl_attribute"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ssl_attribute()</span></code></a>.</p>
+<p>See <code class="docutils literal notranslate"><a class="reference external" href="https://www.postgresql.org/docs/19/libpq-status.html#LIBPQ-PQSSLATTRIBUTENAMES"><span class="pre">PQsslAttributeNames()</span></a></code> for details.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
+</div>
 </dd></dl>
 
 <p class="rubric">Executing commands</p>
@@ -1280,6 +1353,27 @@ or if sync failed.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="psycopg.pq.PGconn.send_pipeline_sync">
+<span class="sig-name descname"><span class="pre">send_pipeline_sync</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#psycopg.pq.PGconn.send_pipeline_sync" title="Link to this definition">¶</a></dt>
+<dd><p>Mark a synchronization point in a pipeline without flushing.</p>
+<p>Unlike <a class="reference internal" href="#psycopg.pq.PGconn.pipeline_sync" title="psycopg.pq.PGconn.pipeline_sync"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pipeline_sync()</span></code></a>, the Sync message is not flushed to the
+server: the caller must call <a class="reference internal" href="#psycopg.pq.PGconn.flush" title="psycopg.pq.PGconn.flush"><code class="xref py py-obj docutils literal notranslate"><span class="pre">flush()</span></code></a> to send it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="errors.html#psycopg.OperationalError" title="psycopg.OperationalError"><strong>OperationalError</strong></a> – if the connection is not in pipeline mode
+or if sending the sync failed.</p></li>
+<li><p><a class="reference internal" href="errors.html#psycopg.NotSupportedError" title="psycopg.NotSupportedError"><strong>NotSupportedError</strong></a> – if the libpq version is older
+than 17.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
+</div>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="psycopg.pq.PGconn.send_flush_request">
 <span class="sig-name descname"><span class="pre">send_flush_request</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#psycopg.pq.PGconn.send_flush_request" title="Link to this definition">¶</a></dt>
 <dd><p>Send a request for the server to flush its output buffer.</p>
@@ -1524,6 +1618,25 @@ error or doesn’t include the field.</p>
 <p>See <code class="docutils literal notranslate"><a class="reference external" href="https://www.postgresql.org/docs/19/libpq-exec.html#LIBPQ-PQRESULTERRORFIELD"><span class="pre">PQresultErrorField()</span></a></code> for details.</p>
 </dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py" id="psycopg.pq.PGresult.verbose_error_message">
+<span class="sig-name descname"><span class="pre">verbose_error_message</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">verbosity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#psycopg.pq.ErrorVerbosity" title="psycopg.pq.ErrorVerbosity"><span class="pre">ErrorVerbosity</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#psycopg.pq.ContextVisibility" title="psycopg.pq.ContextVisibility"><span class="pre">ContextVisibility</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bytes</span></span></span><a class="headerlink" href="#psycopg.pq.PGresult.verbose_error_message" title="Link to this definition">¶</a></dt>
+<dd><p>Return the error message of the result, formatted as requested.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>verbosity</strong> – the verbosity of the message.</p></li>
+<li><p><strong>context</strong> – when to include the context field.</p></li>
+</ul>
+</dd>
+</dl>
+<p>If the result is not an error, the message says so.</p>
+<p>See <code class="docutils literal notranslate"><a class="reference external" href="https://www.postgresql.org/docs/19/libpq-exec.html#LIBPQ-PQRESULTVERBOSEERRORMESSAGE"><span class="pre">PQresultVerboseErrorMessage()</span></a></code> for details.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
+</div>
+</dd></dl>
+
 <p class="rubric">Retrieving query results</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psycopg.pq.PGresult.ntuples">
@@ -1537,6 +1650,23 @@ error or doesn’t include the field.</p>
 <span class="sig-name descname"><span class="pre">nfields</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#psycopg.pq.PGresult.nfields" title="Link to this definition">¶</a></dt>
 <dd><p>The number of columns in the result.</p>
 <p>See <code class="docutils literal notranslate"><a class="reference external" href="https://www.postgresql.org/docs/19/libpq-copy.html#LIBPQ-PQNFIELDS-1"><span class="pre">PQnfields()</span></a></code> for details.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.PGresult.memory_size">
+<span class="sig-name descname"><span class="pre">memory_size</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#psycopg.pq.PGresult.memory_size" title="Link to this definition">¶</a></dt>
+<dd><p>The space in bytes allocated by the libpq for the result.</p>
+<p>It is 0 if the result was cleared.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="errors.html#psycopg.NotSupportedError" title="psycopg.NotSupportedError"><strong>NotSupportedError</strong></a> – if the libpq version is older
+than 12.</p>
+</dd>
+</dl>
+<p>See <code class="docutils literal notranslate"><a class="reference external" href="https://www.postgresql.org/docs/19/libpq-misc.html#LIBPQ-PQRESULTMEMORYSIZE"><span class="pre">PQresultMemorySize()</span></a></code> for details.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
+</div>
 </dd></dl>
 
 <dl class="py method">
@@ -1731,6 +1861,49 @@ with no columns yet.</p>
 </dd>
 </dl>
 <p>See <code class="docutils literal notranslate"><a class="reference external" href="https://www.postgresql.org/docs/19/libpq-misc.html#LIBPQ-PQSETRESULTATTRS"><span class="pre">PQsetResultAttrs()</span></a></code> for details.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psycopg.pq.PGresult.set_value">
+<span class="sig-name descname"><span class="pre">set_value</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row_number</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column_number</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psycopg.pq.PGresult.set_value" title="Link to this definition">¶</a></dt>
+<dd><p>Set the value of a field of the result.</p>
+<p>A <code class="xref py py-obj docutils literal notranslate"><span class="pre">row_number</span></code> equal to <a class="reference internal" href="#psycopg.pq.PGresult.ntuples" title="psycopg.pq.PGresult.ntuples"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ntuples</span></code></a> adds a row. The columns must have
+been set already, for instance with <a class="reference internal" href="#psycopg.pq.PGresult.set_attributes" title="psycopg.pq.PGresult.set_attributes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_attributes()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – the value in the format of the column, or <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code> to set
+an SQL <code class="sql docutils literal notranslate"><span class="pre">NULL</span></code>.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="errors.html#psycopg.OperationalError" title="psycopg.OperationalError"><strong>OperationalError</strong></a> – if setting the value failed, for
+instance if the row or the column number is out of range.</p>
+</dd>
+</dl>
+<p>See <code class="docutils literal notranslate"><a class="reference external" href="https://www.postgresql.org/docs/19/libpq-misc.html#LIBPQ-PQSETVALUE"><span class="pre">PQsetvalue()</span></a></code> for details.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psycopg.pq.PGresult.copy">
+<span class="sig-name descname"><span class="pre">copy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flags</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#psycopg.pq.PGresult" title="psycopg.pq.pq_ctypes.PGresult"><span class="pre">PGresult</span></a></span></span><a class="headerlink" href="#psycopg.pq.PGresult.copy" title="Link to this definition">¶</a></dt>
+<dd><p>Return a copy of the result.</p>
+<p>The copy is always in <a class="reference internal" href="#psycopg.pq.ExecStatus.TUPLES_OK" title="psycopg.pq.ExecStatus.TUPLES_OK"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TUPLES_OK</span></code></a> status and has no error
+message, but it keeps the command status.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>flags</strong> – what to copy from the result, for instance
+<code class="docutils literal notranslate"><span class="pre">CopyResultFlag.ATTRS</span> <span class="pre">|</span> <span class="pre">CopyResultFlag.TUPLES</span></code>.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="errors.html#psycopg.OperationalError" title="psycopg.OperationalError"><strong>OperationalError</strong></a> – if the copy failed.</p>
+</dd>
+</dl>
+<p>See <code class="docutils literal notranslate"><a class="reference external" href="https://www.postgresql.org/docs/19/libpq-misc.html#LIBPQ-PQCOPYRESULT"><span class="pre">PQcopyResult()</span></a></code> for details.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
+</div>
 </dd></dl>
 
 </dd></dl>
@@ -2707,6 +2880,113 @@ or the attributes of <a class="reference internal" href="errors.html#psycopg.err
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="psycopg.pq.ErrorVerbosity">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">psycopg.pq.</span></span><span class="sig-name descname"><span class="pre">ErrorVerbosity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psycopg.pq.ErrorVerbosity" title="Link to this definition">¶</a></dt>
+<dd><p>Enum representing the verbosity of the error messages.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><code class="docutils literal notranslate"><a class="reference external" href="https://www.postgresql.org/docs/19/libpq-control.html#LIBPQ-PQSETERRORVERBOSITY"><span class="pre">PQsetErrorVerbosity</span></a></code> for a description of these values.</p>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.ErrorVerbosity.TERSE">
+<span class="sig-name descname"><span class="pre">TERSE</span></span><a class="headerlink" href="#psycopg.pq.ErrorVerbosity.TERSE" title="Link to this definition">¶</a></dt>
+<dd><p>Only severity, primary text, and position.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.ErrorVerbosity.DEFAULT">
+<span class="sig-name descname"><span class="pre">DEFAULT</span></span><a class="headerlink" href="#psycopg.pq.ErrorVerbosity.DEFAULT" title="Link to this definition">¶</a></dt>
+<dd><p>Also detail, hint, or context fields.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.ErrorVerbosity.VERBOSE">
+<span class="sig-name descname"><span class="pre">VERBOSE</span></span><a class="headerlink" href="#psycopg.pq.ErrorVerbosity.VERBOSE" title="Link to this definition">¶</a></dt>
+<dd><p>All the available fields.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.ErrorVerbosity.SQLSTATE">
+<span class="sig-name descname"><span class="pre">SQLSTATE</span></span><a class="headerlink" href="#psycopg.pq.ErrorVerbosity.SQLSTATE" title="Link to this definition">¶</a></dt>
+<dd><p>Only the error severity and the SQLSTATE error code (libpq &gt;= 12).</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="psycopg.pq.ContextVisibility">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">psycopg.pq.</span></span><span class="sig-name descname"><span class="pre">ContextVisibility</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psycopg.pq.ContextVisibility" title="Link to this definition">¶</a></dt>
+<dd><p>Enum representing when to include the context field in error messages.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><code class="docutils literal notranslate"><a class="reference external" href="https://www.postgresql.org/docs/19/libpq-control.html#LIBPQ-PQSETERRORCONTEXTVISIBILITY"><span class="pre">PQsetErrorContextVisibility</span></a></code> for a description of these
+values.</p>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.ContextVisibility.NEVER">
+<span class="sig-name descname"><span class="pre">NEVER</span></span><a class="headerlink" href="#psycopg.pq.ContextVisibility.NEVER" title="Link to this definition">¶</a></dt>
+<dd><p>Never include the context field.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.ContextVisibility.ERRORS">
+<span class="sig-name descname"><span class="pre">ERRORS</span></span><a class="headerlink" href="#psycopg.pq.ContextVisibility.ERRORS" title="Link to this definition">¶</a></dt>
+<dd><p>Include the context field in errors, but not in notices or warnings.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.ContextVisibility.ALWAYS">
+<span class="sig-name descname"><span class="pre">ALWAYS</span></span><a class="headerlink" href="#psycopg.pq.ContextVisibility.ALWAYS" title="Link to this definition">¶</a></dt>
+<dd><p>Always include the context field.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="psycopg.pq.AuthData">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">psycopg.pq.</span></span><span class="sig-name descname"><span class="pre">AuthData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psycopg.pq.AuthData" title="Link to this definition">¶</a></dt>
+<dd><p>The type of data requested to an <a class="reference internal" href="#pq-auth-data"><span class="std std-ref">authentication data hook</span></a>.</p>
+<p>It is usually found as the <a class="reference internal" href="#psycopg.pq.AuthDataRequest.auth_data_type" title="psycopg.pq.AuthDataRequest.auth_data_type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AuthDataRequest.auth_data_type</span></code></a> attribute of
+the request received by the hook.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p>The <a class="reference external" href="https://www.postgresql.org/docs/current/libpq-oauth.html#LIBPQ-OAUTH-AUTHDATA-HOOKS-TYPES">PGauthData</a> libpq enum.</p>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.AuthData.PROMPT_OAUTH_DEVICE">
+<span class="sig-name descname"><span class="pre">PROMPT_OAUTH_DEVICE</span></span><a class="headerlink" href="#psycopg.pq.AuthData.PROMPT_OAUTH_DEVICE" title="Link to this definition">¶</a></dt>
+<dd><p>The user must visit a device authorization URL: a <a class="reference internal" href="#psycopg.pq.PromptOAuthDevice" title="psycopg.pq.PromptOAuthDevice"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PromptOAuthDevice</span></code></a>
+request.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.AuthData.OAUTH_BEARER_TOKEN">
+<span class="sig-name descname"><span class="pre">OAUTH_BEARER_TOKEN</span></span><a class="headerlink" href="#psycopg.pq.AuthData.OAUTH_BEARER_TOKEN" title="Link to this definition">¶</a></dt>
+<dd><p>The server requests an OAuth bearer token: an <a class="reference internal" href="#psycopg.pq.OAuthBearerRequest" title="psycopg.pq.OAuthBearerRequest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OAuthBearerRequest</span></code></a>,
+from the libpq 18.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.AuthData.OAUTH_BEARER_TOKEN_V2">
+<span class="sig-name descname"><span class="pre">OAUTH_BEARER_TOKEN_V2</span></span><a class="headerlink" href="#psycopg.pq.AuthData.OAUTH_BEARER_TOKEN_V2" title="Link to this definition">¶</a></dt>
+<dd><p>The server requests an OAuth bearer token: an <a class="reference internal" href="#psycopg.pq.OAuthBearerRequestV2" title="psycopg.pq.OAuthBearerRequestV2"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OAuthBearerRequestV2</span></code></a>,
+from the libpq 19 and newer, which makes available the
+<a class="reference internal" href="#psycopg.pq.OAuthBearerRequestV2.issuer" title="psycopg.pq.OAuthBearerRequestV2.issuer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">issuer</span></code></a> and receives the
+<a class="reference internal" href="#psycopg.pq.OAuthBearerRequestV2.error" title="psycopg.pq.OAuthBearerRequestV2.error"><code class="xref py py-obj docutils literal notranslate"><span class="pre">error</span></code></a>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="psycopg.pq.Ping">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">psycopg.pq.</span></span><span class="sig-name descname"><span class="pre">Ping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psycopg.pq.Ping" title="Link to this definition">¶</a></dt>
 <dd><p>Response from a ping attempt.</p>
@@ -2763,39 +3043,39 @@ or the attributes of <a class="reference internal" href="errors.html#psycopg.err
 </dd></dl>
 
 <dl class="py class">
-<dt class="sig sig-object py" id="psycopg.pq.AuthData">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">psycopg.pq.</span></span><span class="sig-name descname"><span class="pre">AuthData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psycopg.pq.AuthData" title="Link to this definition">¶</a></dt>
-<dd><p>The type of data requested to an <a class="reference internal" href="#pq-auth-data"><span class="std std-ref">authentication data hook</span></a>.</p>
-<p>It is usually found as the <a class="reference internal" href="#psycopg.pq.AuthDataRequest.auth_data_type" title="psycopg.pq.AuthDataRequest.auth_data_type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AuthDataRequest.auth_data_type</span></code></a> attribute of
-the request received by the hook.</p>
+<dt class="sig sig-object py" id="psycopg.pq.CopyResultFlag">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">psycopg.pq.</span></span><span class="sig-name descname"><span class="pre">CopyResultFlag</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psycopg.pq.CopyResultFlag" title="Link to this definition">¶</a></dt>
+<dd><p>Enum to choose what <a class="reference internal" href="#psycopg.pq.PGresult.copy" title="psycopg.pq.PGresult.copy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PGresult.copy()</span></code></a> copies from the source result.</p>
+<p>The values can be combined with <code class="docutils literal notranslate"><span class="pre">|</span></code>.</p>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 3.4.</span></p>
 </div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p>The <a class="reference external" href="https://www.postgresql.org/docs/current/libpq-oauth.html#LIBPQ-OAUTH-AUTHDATA-HOOKS-TYPES">PGauthData</a> libpq enum.</p>
+<p><code class="docutils literal notranslate"><a class="reference external" href="https://www.postgresql.org/docs/19/libpq-misc.html#LIBPQ-PQCOPYRESULT"><span class="pre">PQcopyResult</span></a></code> for a description of these values.</p>
 </div>
 <dl class="py attribute">
-<dt class="sig sig-object py" id="psycopg.pq.AuthData.PROMPT_OAUTH_DEVICE">
-<span class="sig-name descname"><span class="pre">PROMPT_OAUTH_DEVICE</span></span><a class="headerlink" href="#psycopg.pq.AuthData.PROMPT_OAUTH_DEVICE" title="Link to this definition">¶</a></dt>
-<dd><p>The user must visit a device authorization URL: a <a class="reference internal" href="#psycopg.pq.PromptOAuthDevice" title="psycopg.pq.PromptOAuthDevice"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PromptOAuthDevice</span></code></a>
-request.</p>
+<dt class="sig sig-object py" id="psycopg.pq.CopyResultFlag.ATTRS">
+<span class="sig-name descname"><span class="pre">ATTRS</span></span><a class="headerlink" href="#psycopg.pq.CopyResultFlag.ATTRS" title="Link to this definition">¶</a></dt>
+<dd><p>Copy the description of the columns.</p>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="psycopg.pq.AuthData.OAUTH_BEARER_TOKEN">
-<span class="sig-name descname"><span class="pre">OAUTH_BEARER_TOKEN</span></span><a class="headerlink" href="#psycopg.pq.AuthData.OAUTH_BEARER_TOKEN" title="Link to this definition">¶</a></dt>
-<dd><p>The server requests an OAuth bearer token: an <a class="reference internal" href="#psycopg.pq.OAuthBearerRequest" title="psycopg.pq.OAuthBearerRequest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OAuthBearerRequest</span></code></a>,
-from the libpq 18.</p>
+<dt class="sig sig-object py" id="psycopg.pq.CopyResultFlag.TUPLES">
+<span class="sig-name descname"><span class="pre">TUPLES</span></span><a class="headerlink" href="#psycopg.pq.CopyResultFlag.TUPLES" title="Link to this definition">¶</a></dt>
+<dd><p>Copy the rows. It implies <code class="xref py py-obj docutils literal notranslate"><span class="pre">ATTRS</span></code>.</p>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="psycopg.pq.AuthData.OAUTH_BEARER_TOKEN_V2">
-<span class="sig-name descname"><span class="pre">OAUTH_BEARER_TOKEN_V2</span></span><a class="headerlink" href="#psycopg.pq.AuthData.OAUTH_BEARER_TOKEN_V2" title="Link to this definition">¶</a></dt>
-<dd><p>The server requests an OAuth bearer token: an <a class="reference internal" href="#psycopg.pq.OAuthBearerRequestV2" title="psycopg.pq.OAuthBearerRequestV2"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OAuthBearerRequestV2</span></code></a>,
-from the libpq 19 and newer, which makes available the
-<a class="reference internal" href="#psycopg.pq.OAuthBearerRequestV2.issuer" title="psycopg.pq.OAuthBearerRequestV2.issuer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">issuer</span></code></a> and receives the
-<a class="reference internal" href="#psycopg.pq.OAuthBearerRequestV2.error" title="psycopg.pq.OAuthBearerRequestV2.error"><code class="xref py py-obj docutils literal notranslate"><span class="pre">error</span></code></a>.</p>
+<dt class="sig sig-object py" id="psycopg.pq.CopyResultFlag.EVENTS">
+<span class="sig-name descname"><span class="pre">EVENTS</span></span><a class="headerlink" href="#psycopg.pq.CopyResultFlag.EVENTS" title="Link to this definition">¶</a></dt>
+<dd><p>Copy the result’s event procedures.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psycopg.pq.CopyResultFlag.NOTICEHOOKS">
+<span class="sig-name descname"><span class="pre">NOTICEHOOKS</span></span><a class="headerlink" href="#psycopg.pq.CopyResultFlag.NOTICEHOOKS" title="Link to this definition">¶</a></dt>
+<dd><p>Copy the notice hooks.</p>
 </dd></dl>
 
 </dd></dl>
@@ -2890,6 +3170,8 @@ from the libpq 19 and newer, which makes available the
 <li><a class="reference internal" href="#psycopg.pq.PGconn.options"><code class="docutils literal notranslate"><span class="pre">PGconn.options</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGconn.error_message"><code class="docutils literal notranslate"><span class="pre">PGconn.error_message</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGconn.get_error_message"><code class="docutils literal notranslate"><span class="pre">PGconn.get_error_message()</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.PGconn.set_error_verbosity"><code class="docutils literal notranslate"><span class="pre">PGconn.set_error_verbosity()</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.PGconn.set_error_context_visibility"><code class="docutils literal notranslate"><span class="pre">PGconn.set_error_context_visibility()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGconn.protocol_version"><code class="docutils literal notranslate"><span class="pre">PGconn.protocol_version</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGconn.full_protocol_version"><code class="docutils literal notranslate"><span class="pre">PGconn.full_protocol_version</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGconn.server_version"><code class="docutils literal notranslate"><span class="pre">PGconn.server_version</span></code></a></li>
@@ -2899,6 +3181,8 @@ from the libpq 19 and newer, which makes available the
 <li><a class="reference internal" href="#psycopg.pq.PGconn.used_password"><code class="docutils literal notranslate"><span class="pre">PGconn.used_password</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGconn.used_gssapi"><code class="docutils literal notranslate"><span class="pre">PGconn.used_gssapi</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGconn.ssl_in_use"><code class="docutils literal notranslate"><span class="pre">PGconn.ssl_in_use</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.PGconn.ssl_attribute"><code class="docutils literal notranslate"><span class="pre">PGconn.ssl_attribute()</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.PGconn.ssl_attribute_names"><code class="docutils literal notranslate"><span class="pre">PGconn.ssl_attribute_names</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGconn.exec_"><code class="docutils literal notranslate"><span class="pre">PGconn.exec_()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGconn.exec_params"><code class="docutils literal notranslate"><span class="pre">PGconn.exec_params()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGconn.prepare"><code class="docutils literal notranslate"><span class="pre">PGconn.prepare()</span></code></a></li>
@@ -2929,6 +3213,7 @@ from the libpq 19 and newer, which makes available the
 <li><a class="reference internal" href="#psycopg.pq.PGconn.enter_pipeline_mode"><code class="docutils literal notranslate"><span class="pre">PGconn.enter_pipeline_mode()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGconn.exit_pipeline_mode"><code class="docutils literal notranslate"><span class="pre">PGconn.exit_pipeline_mode()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGconn.pipeline_sync"><code class="docutils literal notranslate"><span class="pre">PGconn.pipeline_sync()</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.PGconn.send_pipeline_sync"><code class="docutils literal notranslate"><span class="pre">PGconn.send_pipeline_sync()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGconn.send_flush_request"><code class="docutils literal notranslate"><span class="pre">PGconn.send_flush_request()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGconn.cancel_conn"><code class="docutils literal notranslate"><span class="pre">PGconn.cancel_conn()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGconn.get_cancel"><code class="docutils literal notranslate"><span class="pre">PGconn.get_cancel()</span></code></a></li>
@@ -2950,8 +3235,10 @@ from the libpq 19 and newer, which makes available the
 <li><a class="reference internal" href="#psycopg.pq.PGresult.error_message"><code class="docutils literal notranslate"><span class="pre">PGresult.error_message</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGresult.get_error_message"><code class="docutils literal notranslate"><span class="pre">PGresult.get_error_message()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGresult.error_field"><code class="docutils literal notranslate"><span class="pre">PGresult.error_field()</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.PGresult.verbose_error_message"><code class="docutils literal notranslate"><span class="pre">PGresult.verbose_error_message()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGresult.ntuples"><code class="docutils literal notranslate"><span class="pre">PGresult.ntuples</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGresult.nfields"><code class="docutils literal notranslate"><span class="pre">PGresult.nfields</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.PGresult.memory_size"><code class="docutils literal notranslate"><span class="pre">PGresult.memory_size</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGresult.fname"><code class="docutils literal notranslate"><span class="pre">PGresult.fname()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGresult.ftable"><code class="docutils literal notranslate"><span class="pre">PGresult.ftable()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGresult.ftablecol"><code class="docutils literal notranslate"><span class="pre">PGresult.ftablecol()</span></code></a></li>
@@ -2967,6 +3254,8 @@ from the libpq 19 and newer, which makes available the
 <li><a class="reference internal" href="#psycopg.pq.PGresult.command_tuples"><code class="docutils literal notranslate"><span class="pre">PGresult.command_tuples</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGresult.oid_value"><code class="docutils literal notranslate"><span class="pre">PGresult.oid_value</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.PGresult.set_attributes"><code class="docutils literal notranslate"><span class="pre">PGresult.set_attributes()</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.PGresult.set_value"><code class="docutils literal notranslate"><span class="pre">PGresult.set_value()</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.PGresult.copy"><code class="docutils literal notranslate"><span class="pre">PGresult.copy()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#psycopg.pq.Conninfo"><code class="docutils literal notranslate"><span class="pre">Conninfo</span></code></a><ul>
@@ -3128,6 +3417,25 @@ from the libpq 19 and newer, which makes available the
 <li><a class="reference internal" href="#psycopg.pq.DiagnosticField.SOURCE_FUNCTION"><code class="docutils literal notranslate"><span class="pre">DiagnosticField.SOURCE_FUNCTION</span></code></a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#psycopg.pq.ErrorVerbosity"><code class="docutils literal notranslate"><span class="pre">ErrorVerbosity</span></code></a><ul>
+<li><a class="reference internal" href="#psycopg.pq.ErrorVerbosity.TERSE"><code class="docutils literal notranslate"><span class="pre">ErrorVerbosity.TERSE</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.ErrorVerbosity.DEFAULT"><code class="docutils literal notranslate"><span class="pre">ErrorVerbosity.DEFAULT</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.ErrorVerbosity.VERBOSE"><code class="docutils literal notranslate"><span class="pre">ErrorVerbosity.VERBOSE</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.ErrorVerbosity.SQLSTATE"><code class="docutils literal notranslate"><span class="pre">ErrorVerbosity.SQLSTATE</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#psycopg.pq.ContextVisibility"><code class="docutils literal notranslate"><span class="pre">ContextVisibility</span></code></a><ul>
+<li><a class="reference internal" href="#psycopg.pq.ContextVisibility.NEVER"><code class="docutils literal notranslate"><span class="pre">ContextVisibility.NEVER</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.ContextVisibility.ERRORS"><code class="docutils literal notranslate"><span class="pre">ContextVisibility.ERRORS</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.ContextVisibility.ALWAYS"><code class="docutils literal notranslate"><span class="pre">ContextVisibility.ALWAYS</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#psycopg.pq.AuthData"><code class="docutils literal notranslate"><span class="pre">AuthData</span></code></a><ul>
+<li><a class="reference internal" href="#psycopg.pq.AuthData.PROMPT_OAUTH_DEVICE"><code class="docutils literal notranslate"><span class="pre">AuthData.PROMPT_OAUTH_DEVICE</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.AuthData.OAUTH_BEARER_TOKEN"><code class="docutils literal notranslate"><span class="pre">AuthData.OAUTH_BEARER_TOKEN</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.AuthData.OAUTH_BEARER_TOKEN_V2"><code class="docutils literal notranslate"><span class="pre">AuthData.OAUTH_BEARER_TOKEN_V2</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#psycopg.pq.Ping"><code class="docutils literal notranslate"><span class="pre">Ping</span></code></a><ul>
 <li><a class="reference internal" href="#psycopg.pq.Ping.OK"><code class="docutils literal notranslate"><span class="pre">Ping.OK</span></code></a></li>
 <li><a class="reference internal" href="#psycopg.pq.Ping.REJECT"><code class="docutils literal notranslate"><span class="pre">Ping.REJECT</span></code></a></li>
@@ -3140,10 +3448,11 @@ from the libpq 19 and newer, which makes available the
 <li><a class="reference internal" href="#psycopg.pq.Trace.REGRESS_MODE"><code class="docutils literal notranslate"><span class="pre">Trace.REGRESS_MODE</span></code></a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#psycopg.pq.AuthData"><code class="docutils literal notranslate"><span class="pre">AuthData</span></code></a><ul>
-<li><a class="reference internal" href="#psycopg.pq.AuthData.PROMPT_OAUTH_DEVICE"><code class="docutils literal notranslate"><span class="pre">AuthData.PROMPT_OAUTH_DEVICE</span></code></a></li>
-<li><a class="reference internal" href="#psycopg.pq.AuthData.OAUTH_BEARER_TOKEN"><code class="docutils literal notranslate"><span class="pre">AuthData.OAUTH_BEARER_TOKEN</span></code></a></li>
-<li><a class="reference internal" href="#psycopg.pq.AuthData.OAUTH_BEARER_TOKEN_V2"><code class="docutils literal notranslate"><span class="pre">AuthData.OAUTH_BEARER_TOKEN_V2</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.CopyResultFlag"><code class="docutils literal notranslate"><span class="pre">CopyResultFlag</span></code></a><ul>
+<li><a class="reference internal" href="#psycopg.pq.CopyResultFlag.ATTRS"><code class="docutils literal notranslate"><span class="pre">CopyResultFlag.ATTRS</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.CopyResultFlag.TUPLES"><code class="docutils literal notranslate"><span class="pre">CopyResultFlag.TUPLES</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.CopyResultFlag.EVENTS"><code class="docutils literal notranslate"><span class="pre">CopyResultFlag.EVENTS</span></code></a></li>
+<li><a class="reference internal" href="#psycopg.pq.CopyResultFlag.NOTICEHOOKS"><code class="docutils literal notranslate"><span class="pre">CopyResultFlag.NOTICEHOOKS</span></code></a></li>
 </ul>
 </li>
 </ul>
