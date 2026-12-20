@@ -301,6 +301,11 @@ creating different cursors.</p></li>
 several threads at the same time. However, cursors are lightweight objects:
 different threads can each create their own cursor to use independently
 from other threads.</p></li>
+<li><p>The other objects, for instance <a class="reference internal" href="../api/copy.html#psycopg.Copy" title="psycopg.Copy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Copy</span></code></a>, <a class="reference internal" href="../api/objects.html#psycopg.Pipeline" title="psycopg.Pipeline"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Pipeline</span></code></a>, <a class="reference internal" href="../api/objects.html#psycopg.Transaction" title="psycopg.Transaction"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Transaction</span></code></a>, and the
+objects in the <a class="reference internal" href="../api/pq.html#module-psycopg.pq" title="psycopg.pq"><code class="xref py py-obj docutils literal notranslate"><span class="pre">psycopg.pq</span></code></a> module, are not thread-safe either: they should
+only be used by the thread that created them.</p></li>
+<li><p><a class="reference internal" href="../api/pool.html#psycopg_pool.ConnectionPool" title="psycopg_pool.ConnectionPool"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ConnectionPool</span></code></a> objects are thread-safe, and are designed to
+hand connections to several threads.</p></li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -343,8 +348,27 @@ sure that the database connections are created after the worker process is
 forked. Failing to do so, you will probably find the connection in a broken
 state.</p>
 </div>
+<section id="free-threaded-python">
+<span id="free-threading"></span><span id="index-1"></span><h2>Free-threaded Python<a class="headerlink" href="#free-threaded-python" title="Link to this heading">¶</a></h2>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.</span></p>
+</div>
+<p>Psycopg supports the <a class="reference external" href="https://docs.python.org/3/howto/free-threading-python.html">free-threaded build</a> of Python, from Python 3.14. The
+binary packages are available for these builds too, and importing the C
+implementation doesn’t re-enable the GIL.</p>
+<p>The guarantees are the ones described above: connections and connection pools
+can be shared among threads, the other objects cannot. The difference is what
+happens to a program not respecting these rules: with the GIL, using a
+non-thread-safe object from several threads usually results in an exception
+or in wrong results; without the GIL it can also crash the interpreter.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Free-threading support is to be considered experimental in Psycopg 3.4.
+Please <a class="reference external" href="https://github.com/psycopg/psycopg/issues">report any problem</a> you might find.</p>
+</div>
+</section>
 <section id="asynchronous-operations">
-<span id="async"></span><span id="index-1"></span><h2>Asynchronous operations<a class="headerlink" href="#asynchronous-operations" title="Link to this heading">¶</a></h2>
+<span id="async"></span><span id="index-2"></span><h2>Asynchronous operations<a class="headerlink" href="#asynchronous-operations" title="Link to this heading">¶</a></h2>
 <p>Psycopg <a class="reference internal" href="../api/connections.html#psycopg.Connection" title="psycopg.Connection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Connection</span></code></a> and <a class="reference internal" href="../api/cursors.html#psycopg.Cursor" title="psycopg.Cursor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Cursor</span></code></a> have counterparts <a class="reference internal" href="../api/connections.html#psycopg.AsyncConnection" title="psycopg.AsyncConnection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AsyncConnection</span></code></a> and
 <a class="reference internal" href="../api/cursors.html#psycopg.AsyncCursor" title="psycopg.AsyncCursor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AsyncCursor</span></code></a> supporting an <a class="reference external" href="https://docs.python.org/3/library/asyncio.html#module-asyncio" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">asyncio</span></code></a> interface.</p>
 <p>The design of the asynchronous objects is pretty much the same as the sync
@@ -386,7 +410,7 @@ the <a class="reference external" href="https://docs.python.org/3/library/asynci
 </div>
 </section>
 <section id="with-async-connections">
-<span id="async-with"></span><span id="index-2"></span><h2><code class="xref py py-obj docutils literal notranslate"><span class="pre">with</span></code> async connections<a class="headerlink" href="#with-async-connections" title="Link to this heading">¶</a></h2>
+<span id="async-with"></span><span id="index-3"></span><h2><code class="xref py py-obj docutils literal notranslate"><span class="pre">with</span></code> async connections<a class="headerlink" href="#with-async-connections" title="Link to this heading">¶</a></h2>
 <p>As seen in <a class="reference internal" href="../basic/usage.html#usage"><span class="std std-ref">the basic usage</span></a>, connections and cursors can act as
 context managers, so you can run:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">psycopg</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"dbname=test user=postgres"</span><span class="p">)</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>
@@ -422,7 +446,7 @@ two steps instead, as in</p>
 you can use the normal <code class="xref py py-obj docutils literal notranslate"><span class="pre">async</span> <span class="pre">with</span></code> context manager.</p>
 </section>
 <section id="interrupting-async-operations">
-<span id="async-ctrl-c"></span><span id="index-3"></span><h2>Interrupting async operations<a class="headerlink" href="#interrupting-async-operations" title="Link to this heading">¶</a></h2>
+<span id="async-ctrl-c"></span><span id="index-4"></span><h2>Interrupting async operations<a class="headerlink" href="#interrupting-async-operations" title="Link to this heading">¶</a></h2>
 <p>If a long running operation is interrupted by a Ctrl-C on a normal connection
 running in the main thread, the operation will be cancelled and the connection
 will be put in error state, from which it can be recovered with a normal
@@ -442,7 +466,7 @@ the task.</p>
 manually cancel connections.  This should no longer be necessary.</p>
 </section>
 <section id="gevent-support">
-<span id="gevent"></span><span id="index-4"></span><h2>Gevent support<a class="headerlink" href="#gevent-support" title="Link to this heading">¶</a></h2>
+<span id="gevent"></span><span id="index-5"></span><h2>Gevent support<a class="headerlink" href="#gevent-support" title="Link to this heading">¶</a></h2>
 <p>Psycopg 3 supports <a class="reference external" href="https://www.gevent.org/">gevent</a> out of the box. If the
 <a class="reference external" href="https://docs.python.org/3/library/select.html#module-select" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">select</span></code></a> module is found patched by functions such as
 <a class="reference external" href="http://www.gevent.org/api/gevent.monkey.html#gevent.monkey.patch_select">gevent.monkey.patch_select()</a> or <a class="reference external" href="http://www.gevent.org/api/gevent.monkey.html#gevent.monkey.patch_all">patch_all()</a>, Psycopg will behave in a
@@ -456,7 +480,7 @@ Psycopg 3.1.4.</p>
 </div>
 </section>
 <section id="server-messages">
-<span id="async-messages"></span><span id="index-5"></span><h2>Server messages<a class="headerlink" href="#server-messages" title="Link to this heading">¶</a></h2>
+<span id="async-messages"></span><span id="index-6"></span><h2>Server messages<a class="headerlink" href="#server-messages" title="Link to this heading">¶</a></h2>
 <p>PostgreSQL can send, together with the query results, <a class="reference external" href="https://www.postgresql.org/docs/current/runtime-config-logging.html#RUNTIME-CONFIG-SEVERITY-LEVELS">informative messages</a>
 about the operation just performed, such as warnings or debug information.
 Notices may be raised even if the operations are successful and don’t indicate
@@ -508,7 +532,7 @@ forwarding the whole <code class="xref py py-obj docutils literal notranslate"><
 </div>
 </section>
 <section id="asynchronous-notifications">
-<span id="async-notify"></span><span id="index-6"></span><h2>Asynchronous notifications<a class="headerlink" href="#asynchronous-notifications" title="Link to this heading">¶</a></h2>
+<span id="async-notify"></span><span id="index-7"></span><h2>Asynchronous notifications<a class="headerlink" href="#asynchronous-notifications" title="Link to this heading">¶</a></h2>
 <p>Psycopg allows asynchronous interaction with other database sessions using the
 facilities offered by PostgreSQL commands <a class="reference external" href="https://www.postgresql.org/docs/current/sql-listen.html"><code class="sql docutils literal notranslate"><span class="pre">LISTEN</span></code></a> and <a class="reference external" href="https://www.postgresql.org/docs/current/sql-notify.html"><code class="sql docutils literal notranslate"><span class="pre">NOTIFY</span></code></a>. Please
 refer to the PostgreSQL documentation for examples of how to use this form
@@ -530,7 +554,7 @@ receive notifications using either the <a class="reference internal" href="#noti
 raises a runtime warning.</p>
 </div>
 <section id="notifies-generator">
-<span id="id10"></span><h3>Notifies generator<a class="headerlink" href="#notifies-generator" title="Link to this heading">¶</a></h3>
+<span id="id12"></span><h3>Notifies generator<a class="headerlink" href="#notifies-generator" title="Link to this heading">¶</a></h3>
 <p>If you are reserving a connection only to receive notifications, the simplest
 way to receive them is to consume the <a class="reference internal" href="../api/connections.html#psycopg.Connection.notifies" title="psycopg.Connection.notifies"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Connection.notifies()</span></code></a> generator. The
 generator can be stopped using its <code class="xref py py-obj docutils literal notranslate"><span class="pre">close()</span></code> method, or using the parameters
@@ -585,7 +609,7 @@ bad idea, hence it has since been deprecated.</p></li>
 </div>
 </section>
 <section id="notifies-handlers">
-<span id="id11"></span><h3>Notifies handlers<a class="headerlink" href="#notifies-handlers" title="Link to this heading">¶</a></h3>
+<span id="id13"></span><h3>Notifies handlers<a class="headerlink" href="#notifies-handlers" title="Link to this heading">¶</a></h3>
 <p>Alternatively, you can use <a class="reference internal" href="../api/connections.html#psycopg.Connection.add_notify_handler" title="psycopg.Connection.add_notify_handler"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_notify_handler()</span></code></a> to register a
 callback function, which will be invoked whenever a notification is received,
 during the normal query processing; you will then be able to use the
@@ -605,7 +629,7 @@ received immediately, but only during a connection operation, such as a query.</
 </section>
 </section>
 <section id="detecting-disconnections">
-<span id="disconnections"></span><span id="index-7"></span><h2>Detecting disconnections<a class="headerlink" href="#detecting-disconnections" title="Link to this heading">¶</a></h2>
+<span id="disconnections"></span><span id="index-8"></span><h2>Detecting disconnections<a class="headerlink" href="#detecting-disconnections" title="Link to this heading">¶</a></h2>
 <p>Sometimes it is useful to detect immediately when the connection with the
 database is lost. One brutal way to do so is to poll a connection in a loop
 running an endless stream of <code class="sql docutils literal notranslate"><span class="pre">SELECT</span> <span class="pre">1</span></code>… <em>Don’t</em> do so: polling is <em>so</em>
@@ -719,6 +743,7 @@ something similar using <a class="reference external" href="https://docs.python.
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Concurrent operations</a><ul>
+<li><a class="reference internal" href="#free-threaded-python">Free-threaded Python</a></li>
 <li><a class="reference internal" href="#asynchronous-operations">Asynchronous operations</a></li>
 <li><a class="reference internal" href="#with-async-connections"><code class="xref py py-obj docutils literal notranslate"><span class="pre">with</span></code> async connections</a></li>
 <li><a class="reference internal" href="#interrupting-async-operations">Interrupting async operations</a></li>

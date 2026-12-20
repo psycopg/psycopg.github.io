@@ -381,6 +381,13 @@ PostgreSQL results for the queries executed on this connection.</p>
 <dt class="sig sig-object py" id="psycopg.Connection.close">
 <span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#psycopg.Connection.close" title="Link to this definition">¶</a></dt>
 <dd><p>Close the database connection.</p>
+<p>If the connection is in use somewhere else, for example by a query
+running in another thread, the query is cancelled and <code class="xref py py-obj docutils literal notranslate"><span class="pre">close()</span></code> waits
+a few seconds for the connection to be released, before closing it.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 3.4: </span>A running query is cancelled. Previously the query was left
+running on the server.</p>
+</div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>You can use:</p>
@@ -1029,6 +1036,13 @@ function is used.</p>
 <dt class="sig sig-object py" id="psycopg.AsyncConnection.close">
 <span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#psycopg.AsyncConnection.close" title="Link to this definition">¶</a></dt>
 <dd><p>Close the database connection.</p>
+<p>If the connection is in use somewhere else, for example by a query
+running in another task, the query is cancelled and <code class="xref py py-obj docutils literal notranslate"><span class="pre">close()</span></code> waits
+a few seconds for the connection to be released, before closing it.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 3.4: </span>A running query is cancelled. Previously the query was left
+running on the server.</p>
+</div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>You can use <code class="docutils literal notranslate"><span class="pre">async</span> <span class="pre">with</span></code> to close the connection

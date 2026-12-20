@@ -300,6 +300,8 @@
 <li><p>Add support for <a class="reference internal" href="advanced/oauth.html#oauth"><span class="std std-ref">OAuth authentication</span></a>: the
 <a class="reference internal" href="api/pq.html#psycopg.pq.set_auth_data_hook" title="psycopg.pq.set_auth_data_hook"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pq.set_auth_data_hook()</span></code></a> function allows a program to provide OAuth tokens
 and to display the device authorization prompt (ticket <a class="reference external" href="https://github.com/psycopg/psycopg/issues/1162">#1162</a>).</p></li>
+<li><p>Add support for <a class="reference internal" href="advanced/async.html#free-threading"><span class="std std-ref">free-threaded Python</span></a> builds, from
+Python 3.14, including binary packages (ticket <a class="reference external" href="https://github.com/psycopg/psycopg/issues/1095">#1095</a>).</p></li>
 <li><p>Add <a class="reference internal" href="api/types.html#psycopg.types.datetime.register_infinity_adapters" title="psycopg.types.datetime.register_infinity_adapters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_infinity_adapters()</span></code></a> to map between
 Python min/max dates and PostgreSQL infinity (ticket <a class="reference external" href="https://github.com/psycopg/psycopg/issues/1368">#1368</a>).</p></li>
 <li><p>Add <a class="reference internal" href="api/types.html#psycopg.types.catalog.Lsn" title="psycopg.types.catalog.Lsn"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Lsn</span></code></a>, <a class="reference internal" href="api/types.html#psycopg.types.catalog.Xid" title="psycopg.types.catalog.Xid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Xid</span></code></a>, <a class="reference internal" href="api/types.html#psycopg.types.catalog.Xid8" title="psycopg.types.catalog.Xid8"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Xid8</span></code></a>,
@@ -317,6 +319,12 @@ PostgreSQL 19 <code class="sql docutils literal notranslate"><span class="pre">o
 </ul>
 <p class="rubric">Other changes</p>
 <ul class="simple">
+<li><p><a class="reference internal" href="api/connections.html#psycopg.Connection.close" title="psycopg.Connection.close"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Connection.close()</span></code></a> cancels a query running on the connection, for example
+in another thread, and waits for the connection to be released. Previously
+the query was left running on the server and the other thread might have
+received inconsistent errors (ticket <a class="reference external" href="https://github.com/psycopg/psycopg/issues/608">#608</a>).</p></li>
+<li><p>Fix registering adapters and types from several threads at the same time,
+which might lose some of them (ticket <a class="reference external" href="https://github.com/psycopg/psycopg/issues/1095">#1095</a>).</p></li>
 <li><p>Add several missing libpq functions (ticket <a class="reference external" href="https://github.com/psycopg/psycopg/issues/1500">#1500</a>).</p></li>
 <li><p>List dumping to arrays ported to C, resulting in 3 to 20x speedup
 (ticket <a class="reference external" href="https://github.com/psycopg/psycopg/issues/1539">#1539</a>).</p></li>
@@ -326,6 +334,9 @@ PostgreSQL 19 <code class="sql docutils literal notranslate"><span class="pre">o
 <section id="psycopg-3-3-11-unreleased">
 <h3>Psycopg 3.3.11 (unreleased)<a class="headerlink" href="#psycopg-3-3-11-unreleased" title="Link to this heading">¶</a></h3>
 <ul class="simple">
+<li><p>Fix the first use from several threads of a dumper registered by class
+name, such as the <a class="reference external" href="https://docs.python.org/3/library/uuid.html#uuid.UUID" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UUID</span></code></a> one, which might fail with “cannot adapt
+type” (from ticket <a class="reference external" href="https://github.com/psycopg/psycopg/issues/1095">#1095</a>).</p></li>
 <li><p>Release the query result when a cursor is closed. Previously it was kept in
 memory as long as the cursor object was alive (ticket <a class="reference external" href="https://github.com/psycopg/psycopg/issues/1547">#1547</a>).</p></li>
 <li><p>Fix <a class="reference internal" href="api/cursors.html#psycopg.ClientCursor.mogrify" title="psycopg.ClientCursor.mogrify"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ClientCursor.mogrify()</span></code></a> discarding the results of a previous query
