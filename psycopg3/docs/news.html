@@ -358,6 +358,9 @@ after a failed <a class="reference internal" href="api/connections.html#psycopg.
 <li><p>Raise <code class="xref py py-obj docutils literal notranslate"><span class="pre">DataError</span></code> loading infinite <code class="sql docutils literal notranslate"><span class="pre">interval</span></code> values in text format,
 instead of returning a zero <code class="xref py py-obj docutils literal notranslate"><span class="pre">timedelta</span></code>. Also reject malformed intervals in
 the C implementation (ticket <a class="reference external" href="https://github.com/psycopg/psycopg/issues/1569">#1569</a>).</p></li>
+<li><p>Fix the prepared statements cache keeping a statement which was not prepared
+on the server, because the pipeline was aborted before the statement was
+parsed (ticket <a class="reference external" href="https://github.com/psycopg/psycopg/issues/1570">#1570</a>).</p></li>
 <li><p>Fix out-of-bounds memory access in the C implementation loading malformed
 arrays, or binary values of unexpected length, from a malicious server:
 raise <code class="xref py py-obj docutils literal notranslate"><span class="pre">DataError</span></code> instead (ticket <a class="reference external" href="https://github.com/psycopg/psycopg/issues/1571">#1571</a>).</p></li>
@@ -365,6 +368,10 @@ raise <code class="xref py py-obj docutils literal notranslate"><span class="pre
 cancellation, fails before the cancellation takes effect (ticket <a class="reference external" href="https://github.com/psycopg/psycopg/issues/1573">#1573</a>).</p></li>
 <li><p>Fix <a class="reference internal" href="api/objects.html#psycopg.Pipeline.sync" title="psycopg.Pipeline.sync"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Pipeline.sync()</span></code></a> hanging when <a class="reference internal" href="api/pq.html#psycopg.pq.PGconn.flush" title="psycopg.pq.PGconn.flush"><code class="xref py py-obj docutils literal notranslate"><span class="pre">flush()</span></code></a> leaves unsent
 bytes in libpq’s output buffer (ticket <a class="reference external" href="https://github.com/psycopg/psycopg/issues/1581">#1581</a>).</p></li>
+<li><p>Fix prepared statements not discarded on <code class="sql docutils literal notranslate"><span class="pre">DISCARD</span> <span class="pre">ALL</span></code>,
+<code class="sql docutils literal notranslate"><span class="pre">DEALLOCATE</span> <span class="pre">ALL</span></code>, <code class="sql docutils literal notranslate"><span class="pre">ROLLBACK</span></code>, and other statements invalidating
+them, if the same statement was already executed on the connection
+(ticket <a class="reference external" href="https://github.com/psycopg/psycopg/issues/1585">#1585</a>).</p></li>
 </ul>
 </section>
 </section>
