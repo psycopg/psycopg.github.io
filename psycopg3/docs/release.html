@@ -292,9 +292,12 @@
           <section id="how-to-make-a-psycopg-release">
 <h1>How to make a Psycopg release<a class="headerlink" href="#how-to-make-a-psycopg-release" title="Link to this heading">¶</a></h1>
 <ul>
-<li><p>Check if there is a new version of <a class="reference external" href="https://www.postgresql.org/ftp/source/">libpq</a> or <a class="reference external" href="https://www.openssl.org/source/">OpenSSL</a>; in that case
-update <code class="docutils literal notranslate"><span class="pre">LIBPQ_VERSION</span></code> and/or <code class="docutils literal notranslate"><span class="pre">OPENSSL_VERSION</span></code> in
-<code class="docutils literal notranslate"><span class="pre">.github/workflows/packages-bin.yml</span></code>.</p>
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">tools/update_deps.py</span></code> to update <a class="reference external" href="https://www.postgresql.org/ftp/source/">libpq</a>, <a class="reference external" href="https://www.openssl.org/source/">OpenSSL</a>, and the other
+libraries bundled in the binary packages. Check the warnings: the script
+doesn’t move to a new release series unless asked to. If anything changed,
+push the changes and wait for the <a class="reference external" href="https://github.com/psycopg/psycopg/actions/workflows/build-and-cache-libpq.yml">Build and cache libpq</a> workflow to
+finish before building the packages. The versions are in
+<code class="docutils literal notranslate"><span class="pre">tools/ci/libpq.env</span></code> and, for Windows, in <code class="docutils literal notranslate"><span class="pre">tools/ci/vcpkg.json</span></code>.</p>
 <blockquote>
 <div></div></blockquote>
 </li>
