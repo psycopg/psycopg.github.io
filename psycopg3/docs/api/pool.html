@@ -618,6 +618,23 @@ you don’t want a depleted pool.</p>
 it if you use the much more comfortable <a class="reference internal" href="#psycopg_pool.ConnectionPool.connection" title="psycopg_pool.ConnectionPool.connection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">connection()</span></code></a> context manager.</p>
 </dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py" id="psycopg_pool.ConnectionPool.unmanaged_connection">
+<span class="sig-name descname"><span class="pre">unmanaged_connection</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">CT</span></span></span><a class="headerlink" href="#psycopg_pool.ConnectionPool.unmanaged_connection" title="Link to this definition">¶</a></dt>
+<dd><p>Return a new connection configured like the pool’s connections,
+but not managed by the pool.</p>
+<p>The pool does not track the returned connection: it is not counted in
+the pool size, not subject to <code class="xref py py-obj docutils literal notranslate"><span class="pre">max_lifetime</span></code> or <code class="xref py py-obj docutils literal notranslate"><span class="pre">max_idle</span></code>, and not
+returned to the pool on close. The caller is responsible for closing
+it. The pool’s <code class="xref py py-obj docutils literal notranslate"><span class="pre">conninfo</span></code>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">kwargs</span></code>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">connection_class</span></code>, and
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">configure</span></code> callback are applied as for any pool-managed connection.</p>
+<p>The connection still contributes to the <code class="xref py py-obj docutils literal notranslate"><span class="pre">connections_num</span></code>,
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">connections_ms</span></code>, and <code class="xref py py-obj docutils literal notranslate"><span class="pre">connections_errors</span></code> stats counters.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.0.</span></p>
+</div>
+</dd></dl>
+
 </dd></dl>
 
 </section>
@@ -824,6 +841,23 @@ you don’t want a depleted pool.</p>
 it if you use the much more comfortable <a class="reference internal" href="#psycopg_pool.AsyncConnectionPool.connection" title="psycopg_pool.AsyncConnectionPool.connection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">connection()</span></code></a> context manager.</p>
 </dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py" id="psycopg_pool.AsyncConnectionPool.unmanaged_connection">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">unmanaged_connection</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ACT</span></span></span><a class="headerlink" href="#psycopg_pool.AsyncConnectionPool.unmanaged_connection" title="Link to this definition">¶</a></dt>
+<dd><p>Return a new connection configured like the pool’s connections,
+but not managed by the pool.</p>
+<p>The pool does not track the returned connection: it is not counted in
+the pool size, not subject to <code class="xref py py-obj docutils literal notranslate"><span class="pre">max_lifetime</span></code> or <code class="xref py py-obj docutils literal notranslate"><span class="pre">max_idle</span></code>, and not
+returned to the pool on close. The caller is responsible for closing
+it. The pool’s <code class="xref py py-obj docutils literal notranslate"><span class="pre">conninfo</span></code>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">kwargs</span></code>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">connection_class</span></code>, and
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">configure</span></code> callback are applied as for any pool-managed connection.</p>
+<p>The connection still contributes to the <code class="xref py py-obj docutils literal notranslate"><span class="pre">connections_num</span></code>,
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">connections_ms</span></code>, and <code class="xref py py-obj docutils literal notranslate"><span class="pre">connections_errors</span></code> stats counters.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.4.0.</span></p>
+</div>
+</dd></dl>
+
 </dd></dl>
 
 </section>
@@ -972,6 +1006,7 @@ behaviour is different in the same way described for <a class="reference interna
 <li><a class="reference internal" href="#psycopg_pool.ConnectionPool.pop_stats"><code class="docutils literal notranslate"><span class="pre">ConnectionPool.pop_stats()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg_pool.ConnectionPool.getconn"><code class="docutils literal notranslate"><span class="pre">ConnectionPool.getconn()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg_pool.ConnectionPool.putconn"><code class="docutils literal notranslate"><span class="pre">ConnectionPool.putconn()</span></code></a></li>
+<li><a class="reference internal" href="#psycopg_pool.ConnectionPool.unmanaged_connection"><code class="docutils literal notranslate"><span class="pre">ConnectionPool.unmanaged_connection()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -993,6 +1028,7 @@ behaviour is different in the same way described for <a class="reference interna
 <li><a class="reference internal" href="#psycopg_pool.AsyncConnectionPool.check_connection"><code class="docutils literal notranslate"><span class="pre">AsyncConnectionPool.check_connection()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg_pool.AsyncConnectionPool.getconn"><code class="docutils literal notranslate"><span class="pre">AsyncConnectionPool.getconn()</span></code></a></li>
 <li><a class="reference internal" href="#psycopg_pool.AsyncConnectionPool.putconn"><code class="docutils literal notranslate"><span class="pre">AsyncConnectionPool.putconn()</span></code></a></li>
+<li><a class="reference internal" href="#psycopg_pool.AsyncConnectionPool.unmanaged_connection"><code class="docutils literal notranslate"><span class="pre">AsyncConnectionPool.unmanaged_connection()</span></code></a></li>
 </ul>
 </li>
 </ul>
