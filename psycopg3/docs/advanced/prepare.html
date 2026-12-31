@@ -338,11 +338,25 @@ is used you should disable prepared statements, by setting the
 <a class="reference external" href="https://www.pgbouncer.org/">PgBouncer</a> middleware, with the following caveats:</p>
 <ul class="simple">
 <li><p>PgBouncer must be version <a class="reference external" href="https://www.pgbouncer.org/2024/01/pgbouncer-1-22-0">1.22</a> or newer.</p></li>
-<li><p>PgBouncer <a class="reference external" href="https://www.pgbouncer.org/config.html#max_prepared_statements">max_prepared_statements</a> must be greater than 0.</p></li>
+<li><p>PgBouncer <a class="reference external" href="https://www.pgbouncer.org/config.html#max_prepared_statements">max_prepared_statements</a> must be greater than 0. From version
+1.26 PgBouncer <a class="reference external" href="https://github.com/pgbouncer/pgbouncer/pull/1490">reports this setting to the clients</a>: if it is 0, Psycopg
+disables prepared statements by itself, unless you specify a
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">prepare_threshold</span></code> on connection.</p></li>
 <li><p>The libpq version on the client must be from PostgreSQL 17 or newer
 (you can check the <a class="reference internal" href="../api/objects.html#psycopg.Capabilities.has_send_close_prepared" title="psycopg.Capabilities.has_send_close_prepared"><code class="xref py py-obj docutils literal notranslate"><span class="pre">has_send_close_prepared()</span></code></a> capability to
 verify that the libpq implements the features required by PgBouncer).</p></li>
 </ul>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 3.4: </span>Prepared statements are disabled automatically if PgBouncer reports that it
+doesn’t support them: in this case the default <a class="reference internal" href="../api/connections.html#psycopg.Connection.prepare_threshold" title="psycopg.Connection.prepare_threshold"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Connection.prepare_threshold</span></code></a>
+is <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>If PgBouncer uses the <code class="docutils literal notranslate"><span class="pre">statement</span></code> <a class="reference external" href="https://www.pgbouncer.org/config.html#pool_mode">pool mode</a>, transactions are not
+available: you must connect using <code class="xref py py-obj docutils literal notranslate"><span class="pre">autocommit=True</span></code>, otherwise the first
+query fails with an <a class="reference internal" href="../api/errors.html#psycopg.OperationalError" title="psycopg.OperationalError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OperationalError</span></code></a>. See <a class="reference internal" href="../basic/transactions.html#autocommit"><span class="std std-ref">Autocommit transactions</span></a>.</p>
+</div>
 <div class="admonition hint">
 <p class="admonition-title">Hint</p>
 <p>If libpq 17 is not available on your client, but PgBouncer is 1.22 or
