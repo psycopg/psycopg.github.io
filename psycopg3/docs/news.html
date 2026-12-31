@@ -338,6 +338,17 @@ implementation (ticket <a class="reference external" href="https://github.com/ps
 <li><p>Drop support for Python 3.10 (ticket <a class="reference external" href="https://github.com/psycopg/psycopg/issues/1546">#1546</a>).</p></li>
 </ul>
 </section>
+<section id="psycopg-3-3-12-unreleased">
+<h3>Psycopg 3.3.12 (unreleased)<a class="headerlink" href="#psycopg-3-3-12-unreleased" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Close the prepared statements at protocol level, instead of using
+<code class="sql docutils literal notranslate"><span class="pre">DEALLOCATE</span> <span class="pre">ALL</span></code>, after a rollback or a schema change, if the client
+libpq is version 17 or newer. This avoids pinning the RDS Proxy sessions
+(ticket <a class="reference external" href="https://github.com/psycopg/psycopg/issues/1105">#1105</a>).</p></li>
+<li><p>Don’t send an unneeded Flush message at the end of a <a class="reference internal" href="advanced/pipeline.html#pipeline-mode"><span class="std std-ref">pipeline</span></a> and of <a class="reference internal" href="api/cursors.html#psycopg.Cursor.executemany" title="psycopg.Cursor.executemany"><code class="xref py py-obj docutils literal notranslate"><span class="pre">executemany()</span></code></a>. After it, RDS Proxy didn’t
+release the connection until the next query (ticket <a class="reference external" href="https://github.com/psycopg/psycopg/issues/1105">#1105</a>).</p></li>
+</ul>
+</section>
 </section>
 <section id="current-release">
 <h2>Current release<a class="headerlink" href="#current-release" title="Link to this heading">¶</a></h2>
@@ -1291,6 +1302,7 @@ it, and a <code class="sql docutils literal notranslate"><span class="pre">SET</
 <li><a class="reference internal" href="#"><code class="docutils literal notranslate"><span class="pre">psycopg</span></code> release notes</a><ul>
 <li><a class="reference internal" href="#future-releases">Future releases</a><ul>
 <li><a class="reference internal" href="#psycopg-3-4-0-unreleased">Psycopg 3.4.0 (unreleased)</a></li>
+<li><a class="reference internal" href="#psycopg-3-3-12-unreleased">Psycopg 3.3.12 (unreleased)</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#current-release">Current release</a><ul>
